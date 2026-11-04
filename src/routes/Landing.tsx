@@ -65,7 +65,7 @@ const CREW_STEPS = [
   { title: 'Upload your GPX', desc: "Course distance, climb and descent, and the aid stations the race organizer named, read straight from the file." },
   { title: 'See every station', desc: 'Mile marker, when you will arrive at your goal pace, and the pace you need to make each cutoff.' },
   { title: 'Check the weather', desc: 'Temperature, rain chance and wind for race day at each station, or typical conditions when it is still far off.' },
-  { title: 'Bring your crew', desc: 'Invite them by email. Everyone sees the same plan, and only you and your Chief Crew can change it.' },
+  { title: 'Bring your crew', desc: 'Add them by their email address and they see the plan when they sign in. Only you and your Chief Crew can change it.' },
 ];
 
 const CREW_FEATURES: { title: string; desc: string; icon: JSX.Element }[] = [
@@ -91,7 +91,7 @@ const CREW_FEATURES: { title: string; desc: string; icon: JSX.Element }[] = [
   },
   {
     title: 'Weather at every station',
-    desc: 'Temperature, chance of rain and wind through race day at each aid station, so you and your crew pack for what is really coming.',
+    desc: 'Typical conditions at every aid station now, and a day-of forecast (temperature, rain chance and wind) once race day is about two weeks out, so you and your crew pack for what is coming.',
     icon: (
       <>
         <circle cx="9" cy="9" r="3" strokeWidth="2" fill="none" />
@@ -102,7 +102,7 @@ const CREW_FEATURES: { title: string; desc: string; icon: JSX.Element }[] = [
   },
   {
     title: 'Manage your crew',
-    desc: 'Invite crew and pacers by email. Your Chief Crew helps keep the plan current and everyone else follows along: one plan, no group-text confusion.',
+    desc: 'Add crew and pacers by their email address. Your Chief Crew helps keep the plan current and everyone else follows along: one plan, no group-text confusion.',
     icon: (
       <path
         d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 20v-1a3.5 3.5 0 0 0-2.5-3.36M15.5 3.13a3.5 3.5 0 0 1 0 6.75"
