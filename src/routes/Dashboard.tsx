@@ -7,6 +7,7 @@ import './support.css';
 import { consistencyWeeks } from '../lib/consistency';
 import { countdownLabel, daysUntil, localISODate } from '../lib/today';
 import { formatRaceDateReadout } from '../lib/format';
+import { FUELING_ENABLED } from '../data/constants';
 import { WeeklyMileageChart } from '../components/WeeklyMileageChart';
 import { useApp } from '../state/AppContext';
 import { homeStats, weeklyMileageSeries } from '../state/selectors';
@@ -83,10 +84,10 @@ const NAV_CARDS = [
   },
   {
     key: 'nutrition',
-    title: 'Recommended Nutrition',
-    subtitle: 'Coming soon',
-    to: '/nutrition',
-    enabled: false,
+    title: 'Fueling',
+    subtitle: FUELING_ENABLED ? 'Carbs, fluid and sodium for a run' : 'Coming soon',
+    to: '/fueling',
+    enabled: FUELING_ENABLED,
     icon: <path d="M13 3L5 13h5l-1 8 8-11h-5l1-7z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
   },
   {

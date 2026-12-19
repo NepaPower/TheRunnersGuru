@@ -181,3 +181,8 @@ export const US_STATES = [
   'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington',
   'West Virginia', 'Wisconsin', 'Wyoming',
 ];
+
+/** The Fueling page (/fueling) and its Home card. Off until a sports dietitian has reviewed the
+ * starting settings in lib/fueling.ts; while false the card shows "Coming soon" and the route
+ * redirects to Home. Flip to true to launch. */
+export const FUELING_ENABLED = false;

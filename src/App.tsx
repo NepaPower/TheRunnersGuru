@@ -26,6 +26,8 @@ import { Chat } from './routes/Chat';
 import { Profile } from './routes/Profile';
 import { RouteLibrary } from './routes/RouteLibrary';
 import { Support } from './routes/Support';
+import { Fueling } from './routes/Fueling';
+import { FUELING_ENABLED } from './data/constants';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { OfflineBanner } from './components/OfflineBanner';
 
@@ -61,6 +63,7 @@ export default function App() {
                 sharing, unrelated to any race, so it only needs sign-in. */}
             <Route path="/route-library" element={<RouteLibrary />} />
             <Route path="/support" element={<Support />} />
+            <Route path="/fueling" element={FUELING_ENABLED ? <Fueling /> : <Navigate to="/home" replace />} />
 
             <Route element={<RequirePlan />}>
               <Route path="/home" element={<Dashboard />} />
