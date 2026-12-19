@@ -5,31 +5,44 @@ import { PageHeader } from '../components/PageHeader';
 import {
   estimateFuelingPlan,
   FUELING_LIMITS,
+  FUELING_LIMITS_KG,
   GEL_CARBS_G,
+  kgToLb,
+  lbToKg,
   ML_PER_US_FL_OZ,
   type FuelConditions,
   type FuelingPlan,
   type FuelRange,
+  type UnitSystem,
 } from '../lib/fueling';
 import './fueling.css';
 
-type FluidUnit = 'oz' | 'ml';
+const UNITS_KEY = 'rg-fueling-units';
 
-const CONDITIONS: { id: FuelConditions; name: string; range: string }[] = [
-  { id: 'cool', name: 'Cool', range: 'below 60°F' },
-  { id: 'moderate', name: 'Moderate', range: '60–75°F' },
-  { id: 'hot', name: 'Hot', range: 'above 75°F' },
+/** The remembered choice, or US the first time. Storage can be blocked, so this never throws. */
+function savedSystem(): UnitSystem {
+  try {
+    return localStorage.getItem(UNITS_KEY) === 'metric' ? 'metric' : 'us';
+  } catch {
+    return 'us';
+  }
+}
+
+const CONDITIONS: { id: FuelConditions; name: string; us: string; metric: string }[] = [
+  { id: 'cool', name: 'Cool', us: 'below 60°F', metric: 'below 16°C' },
+  { id: 'moderate', name: 'Moderate', us: '60–75°F', metric: '16–24°C' },
+  { id: 'hot', name: 'Hot', us: 'above 75°F', metric: 'above 24°C' },
 ];
 
 const thousands = (n: number) => Math.round(n).toLocaleString('en-US');
 const rangeText = (r: FuelRange, fmt: (n: number) => string = thousands) => `${fmt(r.low)}–${fmt(r.high)}`;
 const hoursLabel = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 
-function fluidNumber(ml: number, unit: FluidUnit): string {
-  return unit === 'ml' ? thousands(ml) : (ml / ML_PER_US_FL_OZ).toFixed(1);
+function fluidNumber(ml: number, system: UnitSystem): string {
+  return system === 'metric' ? thousands(ml) : (ml / ML_PER_US_FL_OZ).toFixed(1);
 }
-function fluidRange(r: FuelRange, unit: FluidUnit): string {
-  return `${fluidNumber(r.low, unit)}–${fluidNumber(r.high, unit)} ${unit}`;
+function fluidRange(r: FuelRange, system: UnitSystem): string {
+  return `${fluidNumber(r.low, system)}–${fluidNumber(r.high, system)} ${system === 'metric' ? 'ml' : 'oz'}`;
 }
 
 /** A thin bar from low to high with a tick showing where to start. */
@@ -50,19 +63,45 @@ function RangeBar({ low, high, start }: { low: string; high: string; start?: num
 const along = (value: number, low: number, high: number) => (high > low ? Math.min(Math.max((value - low) / (high - low), 0), 1) : 0);
 
 /** Fueling: a quick estimate of hourly carbs, fluid and sodium from weight, time on feet and
- * conditions. Calculated in the browser; nothing is saved or sent. See lib/fueling.ts. */
+ * conditions. Calculated in the browser; nothing is saved or sent. See lib/fueling.ts.
+ * One toggle switches the whole page between US (lb, °F, fl oz) and metric (kg, °C, ml). */
 export function Fueling() {
-  const [weight, setWeight] = useState('');
+  const [system, setSystem] = useState<UnitSystem>(savedSystem);
+  const [weight, setWeight] = useState(''); // as typed, in the current system's unit
   const [hours, setHours] = useState('');
   const [conditions, setConditions] = useState<FuelConditions>('moderate');
   const [plan, setPlan] = useState<FuelingPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [unit, setUnit] = useState<FluidUnit>('oz');
 
+  const metric = system === 'metric';
   const ready = weight.trim() !== '' && hours.trim() !== '';
 
+  /** Switches the system and converts any typed weight, so the number still means the same person. */
+  function changeSystem(next: UnitSystem) {
+    if (next === system) return;
+    const typed = Number(weight);
+    if (weight.trim() !== '' && Number.isFinite(typed)) {
+      const converted = next === 'metric' ? lbToKg(typed) : kgToLb(typed);
+      // kg to one decimal, lb as a whole number, so converting there and back returns what was typed
+      setWeight(String(next === 'metric' ? Math.round(converted * 10) / 10 : Math.round(converted)));
+    }
+    setSystem(next);
+    setError(null);
+    try {
+      localStorage.setItem(UNITS_KEY, next);
+    } catch {
+      // private windows and blocked storage just forget the choice
+    }
+  }
+
   function calculate() {
-    const result = estimateFuelingPlan(Number(weight), Number(hours), conditions);
+    const typed = Number(weight);
+    if (metric && Number.isFinite(typed) && (typed < FUELING_LIMITS_KG.minKg || typed > FUELING_LIMITS_KG.maxKg)) {
+      setPlan(null);
+      setError(`Body weight (kg) must be between ${FUELING_LIMITS_KG.minKg} and ${FUELING_LIMITS_KG.maxKg}.`);
+      return;
+    }
+    const result = estimateFuelingPlan(metric ? kgToLb(typed) : typed, Number(hours), conditions);
     if (result.ok) {
       setPlan(result.plan);
       setError(null);
@@ -80,6 +119,22 @@ export function Fueling() {
         subtitle="No files needed. A starting point from general ranges, worked out on your device. Nothing is saved or sent."
       />
 
+      <div className="rg-fl-system">
+        <span className="text-muted" style={{ fontSize: 13.5 }}>
+          Units
+        </span>
+        <div className="seg" style={{ display: 'inline-flex' }} role="radiogroup" aria-label="Measurement system">
+          <label className="seg-opt">
+            <input type="radio" name="fuel-system" checked={!metric} onChange={() => changeSystem('us')} />
+            US · lb, °F, oz
+          </label>
+          <label className="seg-opt">
+            <input type="radio" name="fuel-system" checked={metric} onChange={() => changeSystem('metric')} />
+            Metric · kg, °C, ml
+          </label>
+        </div>
+      </div>
+
       <form
         className="rg-card rg-fl-form"
         noValidate
@@ -89,11 +144,11 @@ export function Fueling() {
         }}
       >
         <div className="rg-fl-fields">
-          <Field label="Body weight (lb)">
+          <Field label={`Body weight (${metric ? 'kg' : 'lb'})`}>
             <Input
               type="text"
               inputMode="decimal"
-              placeholder={`${FUELING_LIMITS.minWeightLb}–${FUELING_LIMITS.maxWeightLb}`}
+              placeholder={metric ? `${FUELING_LIMITS_KG.minKg}–${FUELING_LIMITS_KG.maxKg}` : `${FUELING_LIMITS.minWeightLb}–${FUELING_LIMITS.maxWeightLb}`}
               value={weight}
               onChange={(e) => setWeight(e.target.value.replace(/[^\d.]/g, ''))}
             />
@@ -115,7 +170,7 @@ export function Fueling() {
               <label key={c.id} className={`rg-fl-condition${conditions === c.id ? ' is-on' : ''}`}>
                 <input type="radio" name="fuel-conditions" checked={conditions === c.id} onChange={() => setConditions(c.id)} />
                 <span className="rg-fl-condition-name">{c.name}</span>
-                <span className="rg-fl-condition-range">{c.range}</span>
+                <span className="rg-fl-condition-range">{metric ? c.metric : c.us}</span>
               </label>
             ))}
           </div>
@@ -140,20 +195,6 @@ export function Fueling() {
             low end, and replace these numbers with your own weigh-ins and sweat data when you have them.
           </div>
 
-          <div className="rg-fl-unit">
-            <span className="text-muted" style={{ fontSize: 13.5 }}>
-              Fluid in
-            </span>
-            <div className="seg" style={{ display: 'inline-flex' }}>
-              {(['oz', 'ml'] as FluidUnit[]).map((u) => (
-                <label key={u} className="seg-opt">
-                  <input type="radio" name="fuel-unit" checked={unit === u} onChange={() => setUnit(u)} />
-                  {u}
-                </label>
-              ))}
-            </div>
-          </div>
-
           <div className="rg-fl-cards">
             <div className="rg-card rg-fl-metric">
               <div className="rg-fl-label">Carbs per hour</div>
@@ -167,8 +208,8 @@ export function Fueling() {
             </div>
             <div className="rg-card rg-fl-metric">
               <div className="rg-fl-label">Fluid per hour</div>
-              <div className="rg-fl-value">{fluidRange(plan.fluidMlHr, unit)}/hr</div>
-              <RangeBar low={fluidNumber(plan.fluidMlHr.low, unit)} high={fluidNumber(plan.fluidMlHr.high, unit)} start={0} />
+              <div className="rg-fl-value">{fluidRange(plan.fluidMlHr, system)}/hr</div>
+              <RangeBar low={fluidNumber(plan.fluidMlHr.low, system)} high={fluidNumber(plan.fluidMlHr.high, system)} start={0} />
               <div className="rg-fl-note">Start at the low end</div>
             </div>
             <div className="rg-card rg-fl-metric">
@@ -201,7 +242,7 @@ export function Fueling() {
                 </tr>
                 <tr>
                   <th scope="row">Fluid</th>
-                  <td>{fluidRange(plan.totals.fluidMl, unit)}</td>
+                  <td>{fluidRange(plan.totals.fluidMl, system)}</td>
                 </tr>
                 <tr>
                   <th scope="row">Sodium</th>

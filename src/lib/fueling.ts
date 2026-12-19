@@ -78,6 +78,17 @@ export const FUELING_LIMITS = { minWeightLb: 80, maxWeightLb: 400, minHours: 1, 
 
 export const ML_PER_US_FL_OZ = 29.5735;
 
+// ─── Units (display only: the engine always works in pounds, ml, mg and g) ───
+
+export type UnitSystem = 'us' | 'metric';
+
+export const LB_PER_KG = 2.2046226218;
+export const kgToLb = (kg: number) => kg * LB_PER_KG;
+export const lbToKg = (lb: number) => lb / LB_PER_KG;
+
+/** The 80 lb and 400 lb limits in kg, rounded inward so a value inside them is always accepted. */
+export const FUELING_LIMITS_KG = { minKg: 36.3, maxKg: 181.4 };
+
 // ─── Python-compatible rounding ──────────────────────────────────────────────
 
 /**
