@@ -63,13 +63,13 @@ export function FuelingScheduleTable({
     <div className="rg-card rg-fl-sched">
       <div className="rg-fl-sched-head">
         <h3 className="rg-fl-sched-title">Your run-day schedule</h3>
-        <button ref={openerRef} type="button" className="btn btn-secondary rg-fl-sheet-btn" onClick={() => setSheetOpen(true)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <button ref={openerRef} type="button" className="btn btn-primary rg-fl-sheet-btn" onClick={() => setSheetOpen(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 9V3h12v6" />
             <rect x="3" y="9" width="18" height="8" rx="1.5" />
             <path d="M7 14h10v7H7z" />
           </svg>
-          Cheat sheet
+          Cheat sheet · print
         </button>
       </div>
       <p className="rg-fl-note" style={{ margin: '4px 0 12px' }}>
