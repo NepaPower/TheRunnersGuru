@@ -18,7 +18,10 @@ import {
   type FoodItem,
   type FuelLocation,
   type Sweetener,
+  type Taste,
 } from '../lib/fuelingFoods';
+import { eatablePool } from '../lib/fuelingSchedule';
+import { FuelingScheduleTable } from './FuelingScheduleTable';
 
 const LOCATION_KEY = 'rg-fueling-location';
 
@@ -49,14 +52,14 @@ const verdict = (value: number, range: FuelRange) => (value < range.low ? 'below
 /** Hour planner: pick where you run and how you will fuel, build one hour from foods and drinks,
  * and see it against the targets. Store-bought values come from the owner's library (US only);
  * homemade values come from composition tables. All approximate; see lib/fuelingFoods.ts. */
-export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: UnitSystem }) {
+export function FuelingPlanner({ plan, system, distanceMi }: { plan: FuelingPlan; system: UnitSystem; distanceMi: number | null }) {
   const [location, setLocation] = useState<FuelLocation>(savedLocation);
   const [storeRoute, setStoreRoute] = useState(false);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [drinkCarbs, setDrinkCarbs] = useState('25');
   const [sweetener, setSweetener] = useState<Sweetener>('sugar');
   const [custom, setCustom] = useState<FoodItem[]>([]);
-  const [form, setForm] = useState({ name: '', serving: '', carbs: '', sodium: '' });
+  const [form, setForm] = useState<{ name: string; serving: string; carbs: string; sodium: string; taste: Taste }>({ name: '', serving: '', carbs: '', sodium: '', taste: 'mild' });
 
   const nepal = location === 'nepal';
   const store = storeRoute && !nepal; // store-bought products are US only
@@ -89,9 +92,9 @@ export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: Un
     const sodiumMg = Number(form.sodium || 0);
     if (!form.name.trim() || !Number.isFinite(carbsG) || carbsG < 0 || !Number.isFinite(sodiumMg) || sodiumMg < 0) return;
     const id = `custom-${custom.length + 1}-${Date.now()}`;
-    setCustom((c) => [...c, { id, name: form.name.trim(), serving: form.serving.trim() || '1 serving', carbsG, sodiumMg, caffeineMg: 0, type: 'food', source: 'Your own values', check: false }]);
+    setCustom((c) => [...c, { id, name: form.name.trim(), serving: form.serving.trim() || '1 serving', carbsG, sodiumMg, caffeineMg: 0, type: 'food', taste: form.taste, source: 'Your own values', check: false }]);
     setQty((q) => ({ ...q, [id]: 1 }));
-    setForm({ name: '', serving: '', carbs: '', sodium: '' });
+    setForm({ name: '', serving: '', carbs: '', sodium: '', taste: 'mild' });
   }
 
   return (
@@ -260,6 +263,16 @@ export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: Un
           <Field label="Sodium (mg)" optional>
             <Input type="text" inputMode="decimal" value={form.sodium} onChange={(e) => setForm({ ...form, sodium: e.target.value.replace(/[^\d.]/g, '') })} />
           </Field>
+          <Field label="Taste">
+            <div className="seg" style={{ display: 'inline-flex' }} role="radiogroup" aria-label="Taste">
+              {(['sweet', 'mild', 'savory'] as Taste[]).map((t) => (
+                <label key={t} className="seg-opt">
+                  <input type="radio" name="fuel-custom-taste" checked={form.taste === t} onChange={() => setForm({ ...form, taste: t })} />
+                  {t === 'sweet' ? 'Sweet' : t === 'mild' ? 'Mild' : 'Savory'}
+                </label>
+              ))}
+            </div>
+          </Field>
         </div>
         <Button variant="secondary" type="button" onClick={addCustom} disabled={!form.name.trim() || form.carbs === ''}>
           Add to the list
@@ -297,6 +310,15 @@ export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: Un
           </p>
         )}
       </div>
+
+      <FuelingScheduleTable
+        plan={plan}
+        system={system}
+        distanceMi={distanceMi}
+        pickedFoods={chosen.map((x) => x.item)}
+        allFoods={items}
+        drinkCarbsPerHour={drink?.carbsG ?? 0}
+      />
 
       <p className="rg-fl-note" style={{ marginTop: 12 }}>
         Values are approximate. Store-bought values come from retailer listings, so check your own packet; homemade values come from published food

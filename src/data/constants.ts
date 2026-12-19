@@ -182,7 +182,8 @@ export const US_STATES = [
   'West Virginia', 'Wisconsin', 'Wyoming',
 ];
 
-/** The Fueling page (/fueling) and its Home card. Off until a sports dietitian has reviewed the
- * starting settings in lib/fueling.ts; while false the card shows "Coming soon" and the route
- * redirects to Home. Flip to true to launch. */
-export const FUELING_ENABLED = false;
+/** The Fueling page (/fueling) and its Home card. On since 2026-12-19: the owner chose to launch without a
+ * separate dietitian review, relying on the page's own "estimate, not medical advice" wording and the
+ * values checked against published labels and tables (see lib/fueling.ts and lib/fuelingFoods.ts). Set to
+ * false to hide it again: the card goes back to "Coming soon" and /fueling redirects to Home. */
+export const FUELING_ENABLED = true;

@@ -158,6 +158,18 @@
 .rg-fl-everyday-add { font-weight: 600; color: var(--color-accent-800); }
 .rg-fl-strong { font-weight: 700; color: #8a5a12; }
 
+.rg-fl-sched-wrap { overflow-x: auto; border: 1px solid var(--color-border, #dcdfd6); border-radius: var(--radius-md, 10px); }
+.rg-fl-sched-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rg-fl-sched-table th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-muted, #5d675f); padding: 8px 10px; background: rgba(0, 0, 0, .03); white-space: nowrap; }
+.rg-fl-sched-table td { padding: 8px 10px; border-top: 1px solid var(--color-border, #dcdfd6); vertical-align: top; }
+.rg-fl-sched-table .rg-fl-num { text-align: right; white-space: nowrap; }
+.rg-fl-nowrap { white-space: nowrap; }
+.rg-fl-sched-time { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.rg-fl-taste { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: baseline; }
+.rg-fl-taste-sweet { background: #d98a1f; }
+.rg-fl-taste-mild { background: #8aa79a; }
+.rg-fl-taste-savory { background: #5b7a3a; }
+
 .rg-fl-items { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
 .rg-fl-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 10px 0; border-top: 1px solid var(--color-divider); }
 .rg-fl-item:first-child { border-top: none; }

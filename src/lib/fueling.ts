@@ -5,8 +5,9 @@
  *
  * A faithful port of core/estimate.py from the private biometric project (the Python engine is the
  * source of truth), including its settings (EstimateConfig and the engine's carb and fluid limits).
- * Those numbers are starting settings that still need a sports dietitian's review, so keep this file
- * and that project in step and do not change a value here on its own.
+ * Those numbers are starting settings (the owner launched them without a separate dietitian review, on
+ * 2026-12-19, with the page saying so), so keep this file and that project in step and do not change a
+ * value here on its own.
  *
  * Design rules carried over: every result is an ESTIMATE; conditions choose a fixed band; fluid stays
  * inside the researched range and under the engine's gut-tolerance cap; sodium follows fluid at the

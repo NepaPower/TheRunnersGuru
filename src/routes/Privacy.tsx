@@ -5,7 +5,7 @@ import { SUPPORT_EMAIL } from '../data/constants';
 import { useApp } from '../state/AppContext';
 import './privacy.css';
 
-const LAST_UPDATED = 'November 4, 2026';
+const LAST_UPDATED = 'December 19, 2026';
 
 /** Public page (no sign-in): what The Runners Guru collects, who sees it,
  * and which outside services it talks to. Keep this in step with the app —
@@ -149,6 +149,11 @@ export function Privacy() {
             Your browser keeps you signed in, and it saves a copy of your plans, weather, and images so a Crew Plan still
             opens when you lose signal on the trail. That copy lives on your device. Signing out or clearing the site's
             data removes it.
+          </p>
+          <p>
+            The Fueling page works out its estimate on your device. What you type there (weight, time on feet, foods) is
+            not sent anywhere or saved to your account; only your choice of units and location is remembered in this
+            browser.
           </p>
 
           <h2>Your choices</h2>

@@ -10,6 +10,18 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: '2026-12-19',
+    title: 'Fueling',
+    items: [
+      'New Fueling page on Home: enter your weight, time on feet and the conditions, and get an estimate of carbs, fluid and sodium per hour and for the whole run.',
+      'Switch between US (lb, °F, oz) and metric (kg, °C, ml).',
+      'Build an hour from homemade foods, store-bought products or everyday drinks, with a homemade drink recipe. Works for the US and for Nepal.',
+      'Add the distance you are running to get a run-day table: what to eat and sip every 15, 20 or 30 minutes, with the foods and flavours rotated so one sweet taste does not wear out your appetite.',
+      'Everyday drinks like orange juice, Frooti, cola or coconut water, plus a pinch of salt or some pickle juice, as a quick electrolyte drink.',
+      'These are starting estimates, not medical advice. Try anything on training runs first.',
+    ],
+  },
+  {
     id: '2026-11-04',
     title: 'Works with no signal',
     items: [

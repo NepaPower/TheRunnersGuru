@@ -19,6 +19,8 @@ import { FuelingPlanner } from './FuelingPlanner';
 import './fueling.css';
 
 const UNITS_KEY = 'rg-fueling-units';
+const KM_PER_MILE = 1.609344;
+const MAX_DISTANCE_MI = 1000;
 
 /** The remembered choice, or US the first time. Storage can be blocked, so this never throws. */
 function savedSystem(): UnitSystem {
@@ -70,6 +72,8 @@ export function Fueling() {
   const [system, setSystem] = useState<UnitSystem>(savedSystem);
   const [weight, setWeight] = useState(''); // as typed, in the current system's unit
   const [hours, setHours] = useState('');
+  const [distance, setDistance] = useState(''); // optional, as typed, in miles or km
+  const [distanceMi, setDistanceMi] = useState<number | null>(null); // as calculated, always miles
   const [conditions, setConditions] = useState<FuelConditions>('moderate');
   const [plan, setPlan] = useState<FuelingPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +89,11 @@ export function Fueling() {
       const converted = next === 'metric' ? lbToKg(typed) : kgToLb(typed);
       // kg to one decimal, lb as a whole number, so converting there and back returns what was typed
       setWeight(String(next === 'metric' ? Math.round(converted * 10) / 10 : Math.round(converted)));
+    }
+    const typedDistance = Number(distance);
+    if (distance.trim() !== '' && Number.isFinite(typedDistance)) {
+      // one decimal each way: 26.2 mi is 42.2 km and back is 26.2 mi
+      setDistance(String(Math.round((next === 'metric' ? typedDistance * KM_PER_MILE : typedDistance / KM_PER_MILE) * 10) / 10));
     }
     setSystem(next);
     setError(null);
@@ -102,9 +111,20 @@ export function Fueling() {
       setError(`Body weight (kg) must be between ${FUELING_LIMITS_KG.minKg} and ${FUELING_LIMITS_KG.maxKg}.`);
       return;
     }
+    let miles: number | null = null;
+    if (distance.trim() !== '') {
+      const d = Number(distance);
+      miles = metric ? d / KM_PER_MILE : d;
+      if (!Number.isFinite(d) || d <= 0 || miles > MAX_DISTANCE_MI) {
+        setPlan(null);
+        setError(`Distance must be more than 0 and at most ${metric ? Math.round(MAX_DISTANCE_MI * KM_PER_MILE) : MAX_DISTANCE_MI} ${metric ? 'km' : 'miles'}, or leave it blank.`);
+        return;
+      }
+    }
     const result = estimateFuelingPlan(metric ? kgToLb(typed) : typed, Number(hours), conditions);
     if (result.ok) {
       setPlan(result.plan);
+      setDistanceMi(miles);
       setError(null);
     } else {
       setPlan(null);
@@ -117,7 +137,7 @@ export function Fueling() {
       <PageHeader
         eyebrow="Fueling"
         title="Plan your fueling"
-        subtitle="No files needed. A starting point from general ranges, worked out on your device. Nothing is saved or sent."
+        subtitle="No files needed. A starting point from general ranges, worked out on your device. What you type is not sent anywhere or saved to your account."
       />
 
       <div className="rg-fl-layout">
@@ -163,6 +183,15 @@ export function Fueling() {
               placeholder={`${FUELING_LIMITS.minHours}–${FUELING_LIMITS.maxHours}`}
               value={hours}
               onChange={(e) => setHours(e.target.value.replace(/[^\d.]/g, ''))}
+            />
+          </Field>
+          <Field label={`Distance (${metric ? 'km' : 'miles'})`} optional>
+            <Input
+              type="text"
+              inputMode="decimal"
+              placeholder={metric ? 'e.g. 42.2' : 'e.g. 26.2'}
+              value={distance}
+              onChange={(e) => setDistance(e.target.value.replace(/[^\d.]/g, ''))}
             />
           </Field>
         </div>
@@ -272,7 +301,7 @@ export function Fueling() {
             </p>
           </div>
 
-          <FuelingPlanner plan={plan} system={system} />
+          <FuelingPlanner plan={plan} system={system} distanceMi={distanceMi} />
         </>
       )}
         </div>
