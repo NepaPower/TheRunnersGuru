@@ -104,17 +104,18 @@ export function FuelingPlanner({
     setForm({ name: '', serving: '', carbs: '', sodium: '', taste: 'mild' });
   }
 
-  const drinkLine: ReactNode = drink ? (
+  const drinkRecipe: ReactNode = drink ? (
     <>
       <strong>Your drink, per hour:</strong> {fluidText} of water + {trim(drink.sweetenerG)} g {drink.sweetener} (about{' '}
       {tablespoonLabel(drink.sweetenerG, drink.sweetener === 'honey' ? 21 : SUGAR_G_PER_TBSP)}) + {trim(drink.saltG)} g salt (about{' '}
-      {teaspoonLabel(drink.saltG)}). Change it under Make it yours.
+      {teaspoonLabel(drink.saltG)}).
     </>
   ) : (
     <>
       <strong>Drink:</strong> about {fluidText} an hour, as water or the drink mix you use.
     </>
   );
+  const drinkLine: ReactNode = drink ? <>{drinkRecipe} Change it under Make it yours.</> : drinkRecipe;
 
   return (
     <>
@@ -126,6 +127,7 @@ export function FuelingPlanner({
         allFoods={items}
         drinkCarbsPerHour={drink?.carbsG ?? 0}
         drinkLine={drinkLine}
+        drinkSheetLine={drinkRecipe}
         nepal={nepal}
       />
 
