@@ -143,7 +143,7 @@ export function Dashboard() {
   // that separately, since it's not otherwise reachable once they land on
   // their own Dashboard (the auto-redirect to /shared-plans only fires
   // for a plan-less crew-only user). Spliced in right after Crew Plan
-  // below so the race-logistics cards stay grouped together. (Fueling now comes between them.)
+  // below so the race-logistics cards stay grouped together.
   const sharedPlansCard =
     state.sharedPlans.length > 0
       ? {
@@ -164,7 +164,7 @@ export function Dashboard() {
         }
       : null;
 
-  // Fueling sits at the end of the top row; Races I’m Crewing follows it, so it starts the second row.
+  // Fueling comes right after My Races, then Crew Plan, which fills out the top row; Races I’m Crewing starts the second row.
   const fuelingCard = NAV_CARDS.find((c) => c.key === 'nutrition')!;
   const otherCards = NAV_CARDS.slice(2).filter((c) => c.key !== 'nutrition');
 
@@ -173,6 +173,7 @@ export function Dashboard() {
         NAV_CARDS[0], // Your Training Plan
         NAV_CARDS[1], // Log a Run
         myRacesCard,
+        fuelingCard,
         {
           key: 'crewPlan',
           title: 'Crew Plan',
@@ -181,7 +182,6 @@ export function Dashboard() {
           enabled: true,
           icon: <path d="M6 21V4M6 4h11l-3 4 3 4H6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
         },
-        fuelingCard,
         ...(sharedPlansCard ? [sharedPlansCard] : []),
         ...otherCards,
       ]
