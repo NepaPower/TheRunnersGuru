@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '../components/ui/Button';
 import { Field, Input } from '../components/ui/Form';
 import { ML_PER_US_FL_OZ, SODIUM_MG_PER_L, type FuelingPlan, type FuelRange, type UnitSystem } from '../lib/fueling';
@@ -21,6 +21,7 @@ import {
   type Sweetener,
   type Taste,
 } from '../lib/fuelingFoods';
+import { loadSaved, updateSaved } from '../lib/fuelingSaved';
 import { FuelingScheduleTable } from './FuelingScheduleTable';
 
 const trim = (n: number) => String(Number(n.toFixed(1)));
@@ -70,11 +71,16 @@ export function FuelingPlanner({
   location: FuelLocation;
   storeRoute: boolean;
 }) {
-  const [qty, setQty] = useState<Record<string, number>>({});
-  const [drinkCarbs, setDrinkCarbs] = useState('25');
-  const [sweetener, setSweetener] = useState<Sweetener>('sugar');
-  const [custom, setCustom] = useState<FoodItem[]>([]);
+  const [saved] = useState(loadSaved); // what was picked last time, kept in this browser only
+  const [qty, setQty] = useState<Record<string, number>>(saved.qty);
+  const [drinkCarbs, setDrinkCarbs] = useState(saved.drinkCarbs);
+  const [sweetener, setSweetener] = useState<Sweetener>(saved.sweetener);
+  const [custom, setCustom] = useState<FoodItem[]>(saved.custom);
   const [form, setForm] = useState<{ name: string; serving: string; carbs: string; sodium: string; taste: Taste }>({ name: '', serving: '', carbs: '', sodium: '', taste: 'mild' });
+
+  useEffect(() => {
+    updateSaved({ qty, drinkCarbs, sweetener, custom });
+  }, [qty, drinkCarbs, sweetener, custom]);
 
   const nepal = location === 'nepal';
   const store = storeRoute && !nepal; // store-bought products are US only

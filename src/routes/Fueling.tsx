@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
+import { Dialog } from '../components/ui/Dialog';
 import { Field, Input } from '../components/ui/Form';
 import { PageHeader } from '../components/PageHeader';
 import {
@@ -16,6 +18,7 @@ import {
   type UnitSystem,
 } from '../lib/fueling';
 import type { FuelLocation } from '../lib/fuelingFoods';
+import { clearSavedFueling, loadSaved, updateSaved } from '../lib/fuelingSaved';
 import { FuelingPlanner } from './FuelingPlanner';
 import './fueling.css';
 
@@ -74,20 +77,53 @@ function RangeBar({ low, high, start }: { low: string; high: string; start?: num
 
 const along = (value: number, low: number, high: number) => (high > low ? Math.min(Math.max((value - low) / (high - low), 0), 1) : 0);
 
+type Computed = { ok: true; plan: FuelingPlan; distanceMi: number | null } | { ok: false; error: string };
+
+/** Checks what was typed and works out the plan. Pure, so it can run on a click or when a saved plan is restored. */
+function computePlan(weight: string, hours: string, distance: string, conditions: FuelConditions, metric: boolean): Computed {
+  const typed = Number(weight);
+  if (metric && Number.isFinite(typed) && (typed < FUELING_LIMITS_KG.minKg || typed > FUELING_LIMITS_KG.maxKg)) {
+    return { ok: false, error: `Body weight (kg) must be between ${FUELING_LIMITS_KG.minKg} and ${FUELING_LIMITS_KG.maxKg}.` };
+  }
+  let miles: number | null = null;
+  if (distance.trim() !== '') {
+    const d = Number(distance);
+    miles = metric ? d / KM_PER_MILE : d;
+    if (!Number.isFinite(d) || d <= 0 || miles > MAX_DISTANCE_MI) {
+      return { ok: false, error: `Distance must be more than 0 and at most ${metric ? Math.round(MAX_DISTANCE_MI * KM_PER_MILE) : MAX_DISTANCE_MI} ${metric ? 'km' : 'miles'}, or leave it blank.` };
+    }
+  }
+  const result = estimateFuelingPlan(metric ? kgToLb(typed) : typed, Number(hours), conditions);
+  return result.ok ? { ok: true, plan: result.plan, distanceMi: miles } : { ok: false, error: result.error };
+}
+
 /** Fueling: a quick estimate of hourly carbs, fluid and sodium from weight, time on feet and
- * conditions. Calculated in the browser; nothing is saved or sent. See lib/fueling.ts.
+ * conditions. Worked out in the browser; what is typed is remembered in this browser only (lib/fuelingSaved.ts)
+ * and nothing is sent. See lib/fueling.ts.
  * One toggle switches the whole page between US (lb, °F, fl oz) and metric (kg, °C, ml). */
 export function Fueling() {
+  const [saved] = useState(loadSaved); // what was typed last time, kept in this browser only
   const [system, setSystem] = useState<UnitSystem>(savedSystem);
-  const [weight, setWeight] = useState(''); // as typed, in the current system's unit
-  const [hours, setHours] = useState('');
-  const [distance, setDistance] = useState(''); // optional, as typed, in miles or km
-  const [distanceMi, setDistanceMi] = useState<number | null>(null); // as calculated, always miles
-  const [conditions, setConditions] = useState<FuelConditions>('moderate');
+  const [weight, setWeight] = useState(saved.weight); // as typed, in the current system's unit
+  const [hours, setHours] = useState(saved.hours);
+  const [distance, setDistance] = useState(saved.distance); // optional, as typed, in miles or km
+  const [conditions, setConditions] = useState<FuelConditions>(saved.conditions);
   const [location, setLocation] = useState<FuelLocation>(() => placeFor(savedSystem())); // follows the saved units
-  const [storeRoute, setStoreRoute] = useState(false); // US only: store-bought products instead of homemade
-  const [plan, setPlan] = useState<FuelingPlan | null>(null);
+  const [storeRoute, setStoreRoute] = useState(saved.storeRoute); // US only: store-bought products instead of homemade
+  // A plan that was on screen last time comes straight back.
+  const [restored] = useState(() =>
+    saved.calculated && saved.weight.trim() !== '' && saved.hours.trim() !== ''
+      ? computePlan(saved.weight, saved.hours, saved.distance, saved.conditions, savedSystem() === 'metric')
+      : null,
+  );
+  const [plan, setPlan] = useState<FuelingPlan | null>(restored?.ok ? restored.plan : null);
+  const [distanceMi, setDistanceMi] = useState<number | null>(restored?.ok ? restored.distanceMi : null); // as calculated, always miles
   const [error, setError] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    updateSaved({ weight, hours, distance, conditions, storeRoute });
+  }, [weight, hours, distance, conditions, storeRoute]);
 
   const metric = system === 'metric';
   const ready = weight.trim() !== '' && hours.trim() !== '';
@@ -128,31 +164,31 @@ export function Fueling() {
   }
 
   function calculate() {
-    const typed = Number(weight);
-    if (metric && Number.isFinite(typed) && (typed < FUELING_LIMITS_KG.minKg || typed > FUELING_LIMITS_KG.maxKg)) {
-      setPlan(null);
-      setError(`Body weight (kg) must be between ${FUELING_LIMITS_KG.minKg} and ${FUELING_LIMITS_KG.maxKg}.`);
-      return;
-    }
-    let miles: number | null = null;
-    if (distance.trim() !== '') {
-      const d = Number(distance);
-      miles = metric ? d / KM_PER_MILE : d;
-      if (!Number.isFinite(d) || d <= 0 || miles > MAX_DISTANCE_MI) {
-        setPlan(null);
-        setError(`Distance must be more than 0 and at most ${metric ? Math.round(MAX_DISTANCE_MI * KM_PER_MILE) : MAX_DISTANCE_MI} ${metric ? 'km' : 'miles'}, or leave it blank.`);
-        return;
-      }
-    }
-    const result = estimateFuelingPlan(metric ? kgToLb(typed) : typed, Number(hours), conditions);
+    const result = computePlan(weight, hours, distance, conditions, metric);
     if (result.ok) {
       setPlan(result.plan);
-      setDistanceMi(miles);
+      setDistanceMi(result.distanceMi);
       setError(null);
+      updateSaved({ calculated: true });
     } else {
       setPlan(null);
       setError(result.error);
+      updateSaved({ calculated: false });
     }
+  }
+
+  /** Forgets the saved plan on this device and empties the form. Units and country stay as they are. */
+  function startOver() {
+    clearSavedFueling();
+    setWeight('');
+    setHours('');
+    setDistance('');
+    setConditions('moderate');
+    setStoreRoute(false);
+    setPlan(null);
+    setDistanceMi(null);
+    setError(null);
+    setConfirmReset(false);
   }
 
   return (
@@ -160,7 +196,15 @@ export function Fueling() {
       <PageHeader
         eyebrow="Fueling"
         title="Plan your fueling"
-        subtitle="No files needed. A starting point from general ranges, worked out on your device. What you type is not sent anywhere or saved to your account."
+        subtitle="No files needed. A starting point from general ranges, worked out on your device. What you type stays in this browser, so your plan is here when you come back. It is never sent anywhere or saved to your account."
+        action={
+          <Link to="/home" className="btn btn-secondary rg-fl-home">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            Home
+          </Link>
+        }
       />
 
       <div className="rg-fl-layout">
@@ -275,6 +319,14 @@ export function Fueling() {
             Calculate plan
           </Button>
         </div>
+        {(plan || weight.trim() !== '' || hours.trim() !== '') && (
+          <div className="rg-fl-saved">
+            <span>Saved on this device, so it is here when you come back.</span>
+            <button type="button" className="rg-fl-startover" onClick={() => setConfirmReset(true)}>
+              Start over
+            </button>
+          </div>
+        )}
       </form>
         </div>
 
@@ -371,6 +423,24 @@ export function Fueling() {
         against your own data, ideally with a sports dietitian. Try any change on training runs first, and if you have health concerns,
         talk to a professional.
       </p>
+      {confirmReset && (
+        <Dialog
+          title="Start over?"
+          onDismiss={() => setConfirmReset(false)}
+          actions={
+            <>
+              <Button variant="secondary" onClick={() => setConfirmReset(false)}>
+                Keep my plan
+              </Button>
+              <Button variant="primary" onClick={startOver}>
+                Start over
+              </Button>
+            </>
+          }
+        >
+          This clears the weight, time, distance, foods and drink you saved on this device. Your units and country stay as they are.
+        </Dialog>
+      )}
     </div>
   );
 }

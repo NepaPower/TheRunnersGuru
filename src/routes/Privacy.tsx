@@ -151,9 +151,10 @@ export function Privacy() {
             data removes it.
           </p>
           <p>
-            The Fueling page works out its estimate on your device. What you type there (weight, time on feet, foods) is
-            not sent anywhere or saved to your account; only your choice of units and location is remembered in this
-            browser.
+            The Fueling page works out its estimate on your device. What you type there (weight, time on feet, distance,
+            foods and drink) is not sent to us or saved to your account. It is kept in this browser, on this device, so
+            your plan is there when you come back. Tapping Start over, signing out, deleting your account or clearing
+            the site's data removes it.
           </p>
 
           <h2>Your choices</h2>

@@ -1,7 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ML_PER_US_FL_OZ, type FuelingPlan, type UnitSystem } from '../lib/fueling';
 import type { FoodItem } from '../lib/fuelingFoods';
 import { buildSchedule, clock, eatablePool } from '../lib/fuelingSchedule';
+import { loadSaved, updateSaved } from '../lib/fuelingSaved';
 import { FuelingCheatSheet } from './FuelingCheatSheet';
 import { FuelingReminders } from './FuelingReminders';
 
@@ -37,7 +38,10 @@ export function FuelingScheduleTable({
   drinkSheetLine: ReactNode;
   nepal: boolean;
 }) {
-  const [interval, setInterval] = useState<(typeof INTERVALS)[number]>(20);
+  const [interval, setInterval] = useState<(typeof INTERVALS)[number]>(() => loadSaved().interval);
+  useEffect(() => {
+    updateSaved({ interval });
+  }, [interval]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [remindersOpen, setRemindersOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);

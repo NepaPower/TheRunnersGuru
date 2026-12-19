@@ -6,6 +6,7 @@ import { Field, Input } from './ui/Form';
 import { useApp } from '../state/AppContext';
 import { deleteMyAccount, fetchAccountSummary } from '../lib/api';
 import { cacheClearAll } from '../lib/offlineCache';
+import { clearSavedFueling } from '../lib/fuelingSaved';
 
 const CONFIRM_WORD = 'DELETE';
 
@@ -41,6 +42,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
     try {
       await deleteMyAccount(userId, ownPlanIds);
       await cacheClearAll();
+      clearSavedFueling();
       dispatch({ type: 'LOGOUT' });
       navigate('/', { replace: true, state: { accountDeleted: true } });
     } catch (e) {
