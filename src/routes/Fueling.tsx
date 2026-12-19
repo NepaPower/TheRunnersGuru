@@ -15,6 +15,7 @@ import {
   type FuelRange,
   type UnitSystem,
 } from '../lib/fueling';
+import { FuelingPlanner } from './FuelingPlanner';
 import './fueling.css';
 
 const UNITS_KEY = 'rg-fueling-units';
@@ -270,6 +271,8 @@ export function Fueling() {
               Each hour is the same in this plan: one set of conditions for the whole time on feet.
             </p>
           </div>
+
+          <FuelingPlanner plan={plan} system={system} />
         </>
       )}
         </div>

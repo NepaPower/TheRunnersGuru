@@ -1,0 +1,262 @@
+import { useState } from 'react';
+import { Button } from '../components/ui/Button';
+import { Field, Input } from '../components/ui/Form';
+import { ML_PER_US_FL_OZ, type FuelingPlan, type FuelRange, type UnitSystem } from '../lib/fueling';
+import {
+  HOMEMADE_FOODS,
+  STORE_BOUGHT_US,
+  SUGAR_G_PER_TBSP,
+  HONEY_CARB_FRACTION,
+  homemadeDrink,
+  tablespoonLabel,
+  teaspoonLabel,
+  type FoodItem,
+  type FuelLocation,
+  type Sweetener,
+} from '../lib/fuelingFoods';
+
+const LOCATION_KEY = 'rg-fueling-location';
+
+function savedLocation(): FuelLocation {
+  try {
+    return localStorage.getItem(LOCATION_KEY) === 'nepal' ? 'nepal' : 'us';
+  } catch {
+    return 'us';
+  }
+}
+
+const trim = (n: number) => String(Number(n.toFixed(1)));
+const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
+
+/** A bar from zero with the target range shaded and a marker where this hour lands. */
+function Meter({ value, range }: { value: number; range: FuelRange }) {
+  const max = Math.max(range.high * 1.3, value * 1.05, 1);
+  return (
+    <div className="rg-fl-meter" aria-hidden="true">
+      <div className="rg-fl-meter-band" style={{ left: `${(range.low / max) * 100}%`, width: `${((range.high - range.low) / max) * 100}%` }} />
+      <div className="rg-fl-meter-mark" style={{ left: `${clamp((value / max) * 100, 0, 100)}%` }} />
+    </div>
+  );
+}
+
+const verdict = (value: number, range: FuelRange) => (value < range.low ? 'below the range' : value > range.high ? 'above the range' : 'in the range');
+
+/** Hour planner: pick where you run and how you will fuel, build one hour from foods and drinks,
+ * and see it against the targets. Store-bought values come from the owner's library (US only);
+ * homemade values come from composition tables. All approximate; see lib/fuelingFoods.ts. */
+export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: UnitSystem }) {
+  const [location, setLocation] = useState<FuelLocation>(savedLocation);
+  const [storeRoute, setStoreRoute] = useState(false);
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const [drinkCarbs, setDrinkCarbs] = useState('25');
+  const [sweetener, setSweetener] = useState<Sweetener>('sugar');
+  const [custom, setCustom] = useState<FoodItem[]>([]);
+  const [form, setForm] = useState({ name: '', serving: '', carbs: '', sodium: '' });
+
+  const nepal = location === 'nepal';
+  const store = storeRoute && !nepal; // store-bought products are US only
+  const items = [...(store ? STORE_BOUGHT_US : HOMEMADE_FOODS), ...custom];
+
+  const fluidMl = plan.fluidMlHr.low; // start at the low end
+  const drinkCarbsG = clamp(Number(drinkCarbs) || 0, 0, 200);
+  const drink = store ? null : homemadeDrink(fluidMl, drinkCarbsG, plan.sodiumMgHr.low, sweetener);
+
+  const chosen = items.map((item) => ({ item, q: qty[item.id] ?? 0 })).filter((x) => x.q > 0);
+  const carbs = (drink?.carbsG ?? 0) + chosen.reduce((s, x) => s + x.q * x.item.carbsG, 0);
+  const sodium = (drink?.sodiumMg ?? 0) + chosen.reduce((s, x) => s + x.q * x.item.sodiumMg, 0);
+  const caffeine = chosen.reduce((s, x) => s + x.q * x.item.caffeineMg, 0);
+
+  const fluidText = system === 'metric' ? `${Math.round(fluidMl)} ml` : `${(fluidMl / ML_PER_US_FL_OZ).toFixed(0)} oz (${Math.round(fluidMl)} ml)`;
+
+  function changeLocation(next: FuelLocation) {
+    setLocation(next);
+    try {
+      localStorage.setItem(LOCATION_KEY, next);
+    } catch {
+      // private windows and blocked storage just forget the choice
+    }
+  }
+  const step = (id: string, delta: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.round(((q[id] ?? 0) + delta) * 2) / 2) }));
+
+  function addCustom() {
+    const carbsG = Number(form.carbs);
+    const sodiumMg = Number(form.sodium || 0);
+    if (!form.name.trim() || !Number.isFinite(carbsG) || carbsG < 0 || !Number.isFinite(sodiumMg) || sodiumMg < 0) return;
+    const id = `custom-${custom.length + 1}-${Date.now()}`;
+    setCustom((c) => [...c, { id, name: form.name.trim(), serving: form.serving.trim() || '1 serving', carbsG, sodiumMg, caffeineMg: 0, type: 'food', source: 'Your own values', check: false }]);
+    setQty((q) => ({ ...q, [id]: 1 }));
+    setForm({ name: '', serving: '', carbs: '', sodium: '' });
+  }
+
+  return (
+    <div className="rg-card rg-fl-planner">
+      <h3 className="rg-fl-planner-title">Turn it into food and drink</h3>
+      <p className="rg-fl-note" style={{ marginTop: 0 }}>
+        Build one hour from foods and drinks, and see it against your targets. Fluid: start at {fluidText} an hour.
+      </p>
+
+      <div className="rg-fl-planner-controls">
+        <div className="rg-fl-pc">
+          <span className="rg-fl-label">Where you will run</span>
+          <div className="seg" style={{ display: 'inline-flex' }} role="radiogroup" aria-label="Where you will run">
+            {(['us', 'nepal'] as FuelLocation[]).map((l) => (
+              <label key={l} className="seg-opt">
+                <input type="radio" name="fuel-location" checked={location === l} onChange={() => changeLocation(l)} />
+                {l === 'us' ? 'United States' : 'Nepal'}
+              </label>
+            ))}
+          </div>
+        </div>
+        {!nepal && (
+          <div className="rg-fl-pc">
+            <span className="rg-fl-label">How you will fuel</span>
+            <div className="seg" style={{ display: 'inline-flex' }} role="radiogroup" aria-label="How you will fuel">
+              <label className="seg-opt">
+                <input type="radio" name="fuel-route" checked={!storeRoute} onChange={() => setStoreRoute(false)} />
+                Homemade
+              </label>
+              <label className="seg-opt">
+                <input type="radio" name="fuel-route" checked={storeRoute} onChange={() => setStoreRoute(true)} />
+                Store-bought
+              </label>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {nepal && (
+        <p className="rg-fl-note">
+          Gels and bars are not covered for Nepal, so build your hour from homemade foods. Add your own foods below, with values from a label or a
+          food table.
+        </p>
+      )}
+
+      {drink && (
+        <div className="rg-fl-drink">
+          <div className="rg-fl-label">Homemade drink, one hour</div>
+          <div className="rg-fl-drink-row">
+            <Field label="Carbs from the drink (g)">
+              <Input type="text" inputMode="decimal" value={drinkCarbs} onChange={(e) => setDrinkCarbs(e.target.value.replace(/[^\d.]/g, ''))} />
+            </Field>
+            <Field label="Sweetener">
+              <div className="seg" style={{ display: 'inline-flex' }} role="radiogroup" aria-label="Sweetener">
+                {(['sugar', 'honey'] as Sweetener[]).map((s) => (
+                  <label key={s} className="seg-opt">
+                    <input type="radio" name="fuel-sweetener" checked={sweetener === s} onChange={() => setSweetener(s)} />
+                    {s === 'sugar' ? 'Sugar' : 'Honey'}
+                  </label>
+                ))}
+              </div>
+            </Field>
+          </div>
+          <div className="rg-fl-recipe">
+            <strong>{fluidText} of water</strong>
+            <span>
+              + {trim(drink.sweetenerG)} g {drink.sweetener} (about{' '}
+              {tablespoonLabel(drink.sweetenerG, drink.sweetener === 'honey' ? 21 : SUGAR_G_PER_TBSP)})
+            </span>
+            <span>
+              + {trim(drink.saltG)} g salt (about {teaspoonLabel(drink.saltG)})
+            </span>
+            <span className="rg-fl-note">Squeeze of lemon to taste. That is {trim(drink.carbsG)} g carbs and {Math.round(drink.sodiumMg)} mg sodium.</span>
+          </div>
+          {drink.sugarPercent > 8 && (
+            <div className="rg-fl-warn">
+              About {trim(drink.sugarPercent)}% sugar. Many runners find a drink above 6–8% hard on the stomach, so consider moving some carbs to food.
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="rg-fl-label" style={{ marginTop: 16 }}>
+        {store ? 'Store-bought, per hour' : 'Foods, per hour'}
+      </div>
+      <ul className="rg-fl-items">
+        {items.map((item) => {
+          const q = qty[item.id] ?? 0;
+          return (
+            <li key={item.id} className={`rg-fl-item${q > 0 ? ' is-on' : ''}`}>
+              <div className="rg-fl-item-main">
+                <div className="rg-fl-item-name">
+                  {item.name}
+                  {item.check && <span className="rg-fl-check" title={item.source}> check</span>}
+                </div>
+                <div className="rg-fl-item-meta">
+                  {item.serving} · {trim(item.carbsG)} g carbs · {item.sodiumMg} mg sodium{item.caffeineMg ? ` · ${item.caffeineMg} mg caffeine` : ''}
+                </div>
+              </div>
+              <div className="rg-fl-stepper">
+                <button type="button" aria-label={`Less ${item.name}`} onClick={() => step(item.id, -0.5)} disabled={q === 0}>
+                  −
+                </button>
+                <span aria-live="polite">{q}</span>
+                <button type="button" aria-label={`More ${item.name}`} onClick={() => step(item.id, 0.5)}>
+                  +
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <details className="rg-fl-custom">
+        <summary>Add your own food or product</summary>
+        <div className="rg-fl-custom-grid">
+          <Field label="Name">
+            <Input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </Field>
+          <Field label="One serving is">
+            <Input type="text" placeholder="e.g. 1 handful" value={form.serving} onChange={(e) => setForm({ ...form, serving: e.target.value })} />
+          </Field>
+          <Field label="Carbs (g)">
+            <Input type="text" inputMode="decimal" value={form.carbs} onChange={(e) => setForm({ ...form, carbs: e.target.value.replace(/[^\d.]/g, '') })} />
+          </Field>
+          <Field label="Sodium (mg)" optional>
+            <Input type="text" inputMode="decimal" value={form.sodium} onChange={(e) => setForm({ ...form, sodium: e.target.value.replace(/[^\d.]/g, '') })} />
+          </Field>
+        </div>
+        <Button variant="secondary" type="button" onClick={addCustom} disabled={!form.name.trim() || form.carbs === ''}>
+          Add to the list
+        </Button>
+      </details>
+
+      <div className="rg-fl-sum">
+        <div className="rg-fl-label">This hour</div>
+        <div className="rg-fl-sum-row">
+          <span>
+            Carbs <strong>{trim(carbs)} g</strong> <em>(target {plan.carbsGHr.low}–{plan.carbsGHr.high})</em>
+          </span>
+          <span className="rg-fl-verdict">{verdict(carbs, plan.carbsGHr)}</span>
+        </div>
+        <Meter value={carbs} range={plan.carbsGHr} />
+        <div className="rg-fl-sum-row">
+          <span>
+            Sodium <strong>{Math.round(sodium)} mg</strong> <em>(target {plan.sodiumMgHr.low}–{plan.sodiumMgHr.high})</em>
+          </span>
+          <span className="rg-fl-verdict">{verdict(sodium, plan.sodiumMgHr)}</span>
+        </div>
+        <Meter value={sodium} range={plan.sodiumMgHr} />
+        {caffeine > 0 && (
+          <div className="rg-fl-sum-row">
+            <span>
+              Caffeine <strong>{caffeine} mg</strong>
+            </span>
+          </div>
+        )}
+        {(chosen.length > 0 || drink) && (
+          <p className="rg-fl-note" style={{ marginTop: 10 }}>
+            For the whole {plan.hours} h run: about {trim(carbs * plan.hours)} g of carbs
+            {drink && <>, {trim((drink.fluidMl * plan.hours) / 1000)} L of the drink</>}
+            {chosen.length > 0 && <>, and {chosen.map((x) => `${trim(x.q * plan.hours)} × ${x.item.name}`).join(', ')}</>}.
+          </p>
+        )}
+      </div>
+
+      <p className="rg-fl-note" style={{ marginTop: 12 }}>
+        Values are approximate. Store-bought values come from retailer listings, so check your own packet; homemade values come from published food
+        tables{drink ? `; honey is about ${Math.round(HONEY_CARB_FRACTION * 100)}% carbohydrate` : ''}. Product names belong to their owners, with no
+        affiliation. Keep homemade food cool and eat it soon, and practise all of this on training runs first.
+      </p>
+    </div>
+  );
+}

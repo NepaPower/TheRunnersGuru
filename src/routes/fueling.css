@@ -139,6 +139,44 @@
 .rg-fl-totals td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rg-fl-totals th { font-weight: 500; }
 
+/* Hour planner: build one hour from foods and drinks against the targets. */
+.rg-fl-planner { margin-top: var(--space-4); }
+.rg-fl-planner-title { margin: 0 0 6px; font-size: 22px; }
+.rg-fl-planner-controls { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: 14px 0 6px; }
+.rg-fl-pc { display: flex; flex-direction: column; gap: 6px; }
+
+.rg-fl-drink { margin-top: var(--space-4); padding: var(--space-4); border-radius: 12px; background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+.rg-fl-drink-row { display: grid; grid-template-columns: minmax(0, 180px) 1fr; gap: var(--space-4); align-items: end; margin-top: 8px; }
+.rg-fl-recipe { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
+.rg-fl-recipe strong { font-size: 16px; }
+.rg-fl-warn { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.45; border: 1px solid color-mix(in srgb, #d9a441 55%, transparent); background: color-mix(in srgb, #d9a441 14%, transparent); }
+
+.rg-fl-items { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.rg-fl-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 10px 0; border-top: 1px solid var(--color-divider); }
+.rg-fl-item:first-child { border-top: none; }
+.rg-fl-item.is-on { background: color-mix(in srgb, var(--color-accent) 7%, transparent); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; }
+.rg-fl-item-main { min-width: 0; }
+.rg-fl-item-name { font-weight: 600; font-size: 15px; }
+.rg-fl-item-meta { font-size: 13px; color: color-mix(in srgb, var(--color-text) 68%, transparent); line-height: 1.4; }
+.rg-fl-check { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #7a5410; background: color-mix(in srgb, #d9a441 22%, transparent); }
+.rg-fl-stepper { display: flex; align-items: center; gap: 4px; flex: none; }
+.rg-fl-stepper button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--color-divider-strong); background: var(--color-bg); font-size: 20px; line-height: 1; cursor: pointer; color: var(--color-text); }
+.rg-fl-stepper button:disabled { opacity: 0.4; cursor: default; }
+.rg-fl-stepper span { min-width: 30px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.rg-fl-custom { margin-top: 12px; font-size: 14.5px; }
+.rg-fl-custom summary { cursor: pointer; font-weight: 600; color: var(--color-accent-700); padding: 6px 0; }
+.rg-fl-custom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 8px 0 12px; }
+
+.rg-fl-sum { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-divider-strong); }
+.rg-fl-sum-row { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: 10px; font-size: 15px; }
+.rg-fl-sum-row em { font-style: normal; font-size: 13px; color: color-mix(in srgb, var(--color-text) 62%, transparent); }
+.rg-fl-verdict { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.rg-fl-verdict::first-letter { text-transform: uppercase; }
+.rg-fl-meter { position: relative; height: 10px; margin-top: 6px; border-radius: 999px; background: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.rg-fl-meter-band { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 45%, transparent); }
+.rg-fl-meter-mark { position: absolute; top: -3px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--color-ink); }
+
 .rg-fl-disclaimer {
   max-width: 900px;
   margin-top: var(--space-6);
@@ -150,6 +188,8 @@
 }
 
 @media (max-width: 520px) {
+  .rg-fl-drink-row { grid-template-columns: minmax(0, 1fr); }
+  .rg-fl-custom-grid { grid-template-columns: minmax(0, 1fr); }
   .rg-fl-fields { grid-template-columns: minmax(0, 1fr); }
   .rg-fl-value { font-size: 26px; }
   .rg-fl-cards { grid-template-columns: minmax(0, 1fr); }
