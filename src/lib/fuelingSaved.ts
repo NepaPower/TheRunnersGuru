@@ -41,7 +41,7 @@ export const DEFAULT_SAVED: SavedFueling = {
   drinkCarbs: '25',
   sweetener: 'sugar',
   custom: [],
-  interval: 20,
+  interval: 30,
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -96,7 +96,7 @@ export function loadSaved(): SavedFueling {
       drinkCarbs: numberText(p.drinkCarbs, DEFAULT_SAVED.drinkCarbs, 6),
       sweetener: p.sweetener === 'honey' ? 'honey' : 'sugar',
       custom: cleanCustom(p.custom),
-      interval: p.interval === 15 || p.interval === 30 ? p.interval : 20,
+      interval: p.interval === 15 || p.interval === 20 ? p.interval : 30,
     };
   } catch {
     return { ...DEFAULT_SAVED };
