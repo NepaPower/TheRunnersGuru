@@ -56,6 +56,13 @@ const BANDS: Record<FuelConditions, ConditionBand> = {
   hot: { fluidLowMlHr: 650, fluidHighMlHr: 800, sodiumMgPerL: 900 }, // above 75 F
 };
 
+/** Sodium concentration the plan aims for, per condition (mg per litre of fluid). From the same bands as the engine. */
+export const SODIUM_MG_PER_L: Record<FuelConditions, number> = {
+  cool: BANDS.cool.sodiumMgPerL,
+  moderate: BANDS.moderate.sodiumMgPerL,
+  hot: BANDS.hot.sodiumMgPerL,
+};
+
 const CFG = {
   referenceWeightLb: 160,
   weightFactorMin: 0.85,

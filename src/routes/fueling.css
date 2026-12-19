@@ -151,6 +151,13 @@
 .rg-fl-recipe strong { font-size: 16px; }
 .rg-fl-warn { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.45; border: 1px solid color-mix(in srgb, #d9a441 55%, transparent); background: color-mix(in srgb, #d9a441 14%, transparent); }
 
+.rg-fl-everyday { margin-top: var(--space-4); }
+.rg-fl-everyday-list { list-style: none; margin: 0; padding: 0; }
+.rg-fl-everyday-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--space-4); padding: 8px 0; border-top: 1px solid var(--color-divider); font-size: 14.5px; }
+.rg-fl-everyday-list li:first-child { border-top: none; }
+.rg-fl-everyday-add { font-weight: 600; color: var(--color-accent-800); }
+.rg-fl-strong { font-weight: 700; color: #8a5a12; }
+
 .rg-fl-items { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
 .rg-fl-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 10px 0; border-top: 1px solid var(--color-divider); }
 .rg-fl-item:first-child { border-top: none; }

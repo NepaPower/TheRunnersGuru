@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Field, Input } from '../components/ui/Form';
-import { ML_PER_US_FL_OZ, type FuelingPlan, type FuelRange, type UnitSystem } from '../lib/fueling';
+import { ML_PER_US_FL_OZ, SODIUM_MG_PER_L, type FuelingPlan, type FuelRange, type UnitSystem } from '../lib/fueling';
 import {
+  EVERYDAY_DRINKS,
+  GLASS_ML,
   HOMEMADE_FOODS,
   STORE_BOUGHT_US,
   SUGAR_G_PER_TBSP,
   HONEY_CARB_FRACTION,
   homemadeDrink,
+  pickleJuiceLabel,
+  pinchLabel,
+  saltToAddG,
   tablespoonLabel,
   teaspoonLabel,
   type FoodItem,
@@ -55,7 +60,8 @@ export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: Un
 
   const nepal = location === 'nepal';
   const store = storeRoute && !nepal; // store-bought products are US only
-  const items = [...(store ? STORE_BOUGHT_US : HOMEMADE_FOODS), ...custom];
+  const items = [...(store ? STORE_BOUGHT_US : [...HOMEMADE_FOODS, ...EVERYDAY_DRINKS]), ...custom];
+  const glassTargetMg = (SODIUM_MG_PER_L[plan.conditions] * GLASS_ML) / 1000; // sodium a glass should carry
 
   const fluidMl = plan.fluidMlHr.low; // start at the low end
   const drinkCarbsG = clamp(Number(drinkCarbs) || 0, 0, 200);
@@ -168,8 +174,48 @@ export function FuelingPlanner({ plan, system }: { plan: FuelingPlan; system: Un
         </div>
       )}
 
+      {!store && (
+        <div className="rg-fl-everyday">
+          <div className="rg-fl-label">Or use a drink you already have</div>
+          <p className="rg-fl-note" style={{ margin: '4px 0 8px' }}>
+            A glass ({GLASS_ML} ml) needs about {Math.round(glassTargetMg)} mg of sodium for {plan.conditions} conditions. Add a pinch or two of salt, or some
+            pickle juice, to bring each one up to it.
+          </p>
+          <ul className="rg-fl-everyday-list">
+            {EVERYDAY_DRINKS.map((d) => {
+              const sugarPct = (d.carbsG / GLASS_ML) * 100;
+              const needMg = Math.max(0, glassTargetMg - d.sodiumMg);
+              return (
+                <li key={d.id}>
+                  <div>
+                    <strong>{d.name}</strong>
+                    <span className="rg-fl-item-meta">
+                      {' '}
+                      {trim(d.carbsG)} g carbs · <span className={sugarPct > 8 ? 'rg-fl-strong' : ''}>{trim(sugarPct)}% sugar</span> · {d.sodiumMg} mg sodium
+                    </span>
+                  </div>
+                  <div className="rg-fl-everyday-add">
+                    {needMg < 15 ? (
+                      'Salty enough already'
+                    ) : (
+                      <>
+                        Add {pinchLabel(saltToAddG(d.sodiumMg, glassTargetMg))} of salt, or about {pickleJuiceLabel(needMg)} pickle juice
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="rg-fl-note" style={{ marginTop: 8 }}>
+            A pinch is about 1/16 teaspoon (0.4 g). Pickle juice varies a lot by brand, so check the sodium on your jar. Drinks above about 8% sugar are
+            strong, and many runners dilute them with water.
+          </p>
+        </div>
+      )}
+
       <div className="rg-fl-label" style={{ marginTop: 16 }}>
-        {store ? 'Store-bought, per hour' : 'Foods, per hour'}
+        {store ? 'Store-bought, per hour' : 'Foods and drinks, per hour'}
       </div>
       <ul className="rg-fl-items">
         {items.map((item) => {

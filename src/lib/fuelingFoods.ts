@@ -54,6 +54,28 @@ export const HOMEMADE_FOODS: FoodItem[] = [
   { id: 'honey', name: 'Honey', serving: '1 tablespoon (21 g)', carbsG: 17, sodiumMg: 1, caffeineMg: 0, type: 'food', source: USDA, check: true },
   { id: 'sugar', name: 'Table sugar', serving: '1 tablespoon (12.6 g)', carbsG: 12.6, sodiumMg: 0, caffeineMg: 0, type: 'food', source: 'Sucrose is 100% carbohydrate', check: false },
   { id: 'salt-quarter', name: 'Table salt', serving: '1/4 teaspoon (about 1.5 g)', carbsG: 0, sodiumMg: 590, caffeineMg: 0, type: 'electrolyte', source: 'Table salt is 39.3% sodium by weight', check: false },
+  { id: 'pickle-juice', name: 'Pickle juice (dill brine, not sweet)', serving: '2 tablespoons (1 fl oz, 30 ml)', carbsG: 0.3, sodiumMg: 330, caffeineMg: 0, type: 'electrolyte', source: 'Estimate from the sodium in dill pickles (about 1.2 g per 100 g); brands vary a lot, so check your jar label', check: true },
+  { id: 'salt-pinch', name: 'A pinch of salt', serving: '1 pinch (1/16 teaspoon, about 0.4 g)', carbsG: 0, sodiumMg: 147, caffeineMg: 0, type: 'electrolyte', source: 'Table salt is 39.3% sodium by weight; a pinch taken as 1/16 teaspoon', check: false },
+];
+
+/** One glass of an everyday drink, in millilitres. */
+export const GLASS_ML = 250;
+const LABEL_SCALED = 'Label per 12 fl oz (355 ml) scaled to a 250 ml glass; check your bottle';
+
+/**
+ * Everyday drinks people already have at home or at an aid station, per 250 ml glass. Used as a base
+ * for a quick homemade electrolyte drink: add a pinch or two of salt. Soft-drink values are US
+ * labels scaled to a glass (other countries differ, so check the bottle). Approximate.
+ */
+export const EVERYDAY_DRINKS: FoodItem[] = [
+  { id: 'orange-juice', name: 'Orange juice', serving: '1 glass (250 ml)', carbsG: 27, sodiumMg: 2, caffeineMg: 0, type: 'drink', source: `${USDA}; about 10.4 g carbs per 100 g`, check: true },
+  { id: 'frooti', name: 'Frooti (mango drink)', serving: '1 glass (250 ml)', carbsG: 37, sodiumMg: 20, caffeineMg: 0, type: 'drink', source: 'Estimate of about 15 g carbs per 100 ml for a packaged mango drink; check the pack', check: true },
+  { id: 'coconut-water', name: 'Coconut water (plain)', serving: '1 glass (250 ml)', carbsG: 9, sodiumMg: 263, caffeineMg: 0, type: 'drink', source: `${USDA}; naturally contains sodium`, check: true },
+  { id: 'coke', name: 'Coca-Cola', serving: '1 glass (250 ml)', carbsG: 27.5, sodiumMg: 32, caffeineMg: 24, type: 'drink', source: LABEL_SCALED, check: true },
+  { id: 'sprite', name: 'Sprite', serving: '1 glass (250 ml)', carbsG: 26.8, sodiumMg: 46, caffeineMg: 0, type: 'drink', source: LABEL_SCALED, check: true },
+  { id: 'fanta', name: 'Fanta Orange', serving: '1 glass (250 ml)', carbsG: 31, sodiumMg: 39, caffeineMg: 0, type: 'drink', source: LABEL_SCALED, check: true },
+  { id: 'ginger-ale', name: 'Ginger ale', serving: '1 glass (250 ml)', carbsG: 24.6, sodiumMg: 32, caffeineMg: 0, type: 'drink', source: LABEL_SCALED, check: true },
+  { id: 'mountain-dew', name: 'Mountain Dew', serving: '1 glass (250 ml)', carbsG: 32.4, sodiumMg: 42, caffeineMg: 38, type: 'drink', source: LABEL_SCALED, check: true },
 ];
 
 // ─── Homemade drink maths (chemistry, not nutrition advice) ──────────────────
@@ -64,6 +86,10 @@ export const SALT_G_PER_TSP = 6;
 export const SUGAR_G_PER_TBSP = 12.6;
 /** Honey is about 82% carbohydrate by weight. */
 export const HONEY_CARB_FRACTION = 0.82;
+/** Dill pickle brine, roughly 11 mg sodium per ml (330 mg per 30 ml). Brands vary widely: check the jar. */
+export const PICKLE_JUICE_MG_PER_ML = 11;
+/** A pinch of salt, taken as 1/16 teaspoon. */
+export const PINCH_G = SALT_G_PER_TSP / 16;
 
 export type Sweetener = 'sugar' | 'honey';
 
@@ -103,6 +129,29 @@ export function teaspoonLabel(grams: number): string {
 /** Nearest half tablespoon, as text ("2 tbsp", "1 1/2 tbsp"). */
 export function tablespoonLabel(grams: number, gramsPerTbsp: number): string {
   const halves = Math.max(1, Math.round((grams / gramsPerTbsp) * 2));
+  const whole = Math.floor(halves / 2);
+  const half = halves % 2 === 1;
+  return `${whole > 0 ? whole : ''}${whole > 0 && half ? ' ' : ''}${half ? '1/2' : ''} tbsp`.trim();
+}
+
+/** Salt to add to a glass so its sodium reaches `targetMg`, in grams (0 if it is already there). */
+export function saltToAddG(baseSodiumMg: number, targetMg: number): number {
+  return Math.max(0, targetMg - baseSodiumMg) / SODIUM_FRACTION_OF_SALT / 1000;
+}
+
+/** Nearest half pinch, as text ("1/2 pinch", "1 pinch", "1 1/2 pinches"). */
+export function pinchLabel(grams: number): string {
+  const halves = Math.max(1, Math.round((grams / PINCH_G) * 2));
+  const whole = Math.floor(halves / 2);
+  const half = halves % 2 === 1;
+  if (whole === 0) return '1/2 pinch';
+  return `${whole}${half ? ' 1/2' : ''} ${whole === 1 && !half ? 'pinch' : 'pinches'}`;
+}
+
+/** Pickle juice to add so a glass reaches its sodium target, as tablespoons to the nearest half ("1 1/2 tbsp"). */
+export function pickleJuiceLabel(extraSodiumMg: number): string {
+  const ml = extraSodiumMg / PICKLE_JUICE_MG_PER_ML;
+  const halves = Math.max(1, Math.round(ml / 7.5)); // half tablespoons (15 ml per tablespoon)
   const whole = Math.floor(halves / 2);
   const half = halves % 2 === 1;
   return `${whole > 0 ? whole : ''}${whole > 0 && half ? ' ' : ''}${half ? '1/2' : ''} tbsp`.trim();
