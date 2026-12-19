@@ -6,6 +6,7 @@ import {
   EVERYDAY_DRINKS,
   GLASS_ML,
   HOMEMADE_FOODS,
+  NEPAL_FOODS,
   STORE_BOUGHT_US,
   SUGAR_G_PER_TBSP,
   HONEY_CARB_FRACTION,
@@ -63,7 +64,7 @@ export function FuelingPlanner({ plan, system, distanceMi }: { plan: FuelingPlan
 
   const nepal = location === 'nepal';
   const store = storeRoute && !nepal; // store-bought products are US only
-  const items = [...(store ? STORE_BOUGHT_US : [...HOMEMADE_FOODS, ...EVERYDAY_DRINKS]), ...custom];
+  const items = [...(store ? STORE_BOUGHT_US : [...HOMEMADE_FOODS, ...(nepal ? NEPAL_FOODS : []), ...EVERYDAY_DRINKS]), ...custom];
   const glassTargetMg = (SODIUM_MG_PER_L[plan.conditions] * GLASS_ML) / 1000; // sodium a glass should carry
 
   const fluidMl = plan.fluidMlHr.low; // start at the low end
@@ -135,8 +136,9 @@ export function FuelingPlanner({ plan, system, distanceMi }: { plan: FuelingPlan
 
       {nepal && (
         <p className="rg-fl-note">
-          Gels and bars are not covered for Nepal, so build your hour from homemade foods. Add your own foods below, with values from a label or a
-          food table.
+          Gels are not covered for Nepal, so build your hour from homemade and local foods. Items tagged "general info" use typical values because we
+          could not find the pack label yet. Use Add your own food below to enter the numbers from your pack, and we will update the list when we
+          have the labels.
         </p>
       )}
 
@@ -228,10 +230,14 @@ export function FuelingPlanner({ plan, system, distanceMi }: { plan: FuelingPlan
               <div className="rg-fl-item-main">
                 <div className="rg-fl-item-name">
                   {item.name}
-                  {item.check && <span className="rg-fl-check" title={item.source}> check</span>}
+                  {item.general ? (
+                    <span className="rg-fl-check" title={item.source}> general info</span>
+                  ) : (
+                    item.check && <span className="rg-fl-check" title={item.source}> check</span>
+                  )}
                 </div>
                 <div className="rg-fl-item-meta">
-                  {item.serving} · {trim(item.carbsG)} g carbs · {item.sodiumMg} mg sodium{item.caffeineMg ? ` · ${item.caffeineMg} mg caffeine` : ''}
+                  {item.serving} · {trim(item.carbsG)} g carbs · {item.sodiumKnown === false ? 'sodium not listed' : `${item.sodiumMg} mg sodium`}{item.caffeineMg ? ` · ${item.caffeineMg} mg caffeine` : ''}
                 </div>
               </div>
               <div className="rg-fl-stepper">
@@ -321,7 +327,7 @@ export function FuelingPlanner({ plan, system, distanceMi }: { plan: FuelingPlan
       />
 
       <p className="rg-fl-note" style={{ marginTop: 12 }}>
-        Values are approximate. Store-bought values come from retailer listings, so check your own packet; homemade values come from published food
+        Values are approximate. Store-bought values come from retailer listings, so check your own packet; rows tagged general info are typical values until we have the label; homemade values come from published food
         tables{drink ? `; honey is about ${Math.round(HONEY_CARB_FRACTION * 100)}% carbohydrate` : ''}. Product names belong to their owners, with no
         affiliation. Keep homemade food cool and eat it soon, and practise all of this on training runs first.
       </p>

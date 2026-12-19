@@ -6,8 +6,8 @@
  *
  * Every value here is APPROXIMATE and `check` marks the ones still to be verified (store-bought
  * values come from retailer listings, so the runner should check their own packet; homemade values
- * come from published food-composition tables). A sports dietitian should review this file together
- * with lib/fueling.ts before the page is switched on.
+ * come from published food-composition tables). The owner chose to launch without a separate dietitian
+ * review (2026-12-19), so every value is tagged "check" or "general info" until it is confirmed against a label.
  */
 
 export type FoodType = 'gel' | 'chew' | 'drink' | 'electrolyte' | 'food';
@@ -28,6 +28,10 @@ export interface FoodItem {
   source: string;
   /** Still to verify (a packet, or a composition table, against the value shown). */
   check: boolean;
+  /** Typical values for this kind of food, used because no pack label could be found. Replace with a label's numbers. */
+  general?: boolean;
+  /** False when no sodium figure is known (shown as "sodium not listed", counted as 0). */
+  sodiumKnown?: boolean;
 }
 
 const RETAIL = 'Retailer listing; check your packet';
@@ -51,7 +55,7 @@ const USDA = 'USDA FoodData Central (approximate)';
 /** Homemade and everyday foods. Approximate values from published food-composition tables. */
 export const HOMEMADE_FOODS: FoodItem[] = [
   { id: 'banana', name: 'Banana', serving: '1 medium (about 118 g)', carbsG: 27, sodiumMg: 1, caffeineMg: 0, type: 'food', taste: 'sweet', source: USDA, check: true },
-  { id: 'potato', name: 'Boiled potato, no salt added', serving: '1 small (about 150 g)', carbsG: 30, sodiumMg: 8, caffeineMg: 0, type: 'food', taste: 'savory', source: `${USDA}; about 20 g carbs per 100 g`, check: true },
+  { id: 'potato', name: 'Potato, boiled or baked, no salt added', serving: '1 small (about 150 g)', carbsG: 30, sodiumMg: 8, caffeineMg: 0, type: 'food', taste: 'savory', source: `${USDA}; about 20 g carbs per 100 g`, check: true },
   { id: 'rice', name: 'Cooked white rice (a rice ball)', serving: '100 g cooked', carbsG: 28, sodiumMg: 1, caffeineMg: 0, type: 'food', taste: 'mild', source: `${USDA}; about 28 g carbs per 100 g`, check: true },
   { id: 'date', name: 'Medjool date', serving: '1 date (about 24 g)', carbsG: 18, sodiumMg: 0, caffeineMg: 0, type: 'food', taste: 'sweet', source: USDA, check: true },
   { id: 'honey', name: 'Honey', serving: '1 tablespoon (21 g)', carbsG: 17, sodiumMg: 1, caffeineMg: 0, type: 'food', taste: 'sweet', source: USDA, check: true },
@@ -59,6 +63,19 @@ export const HOMEMADE_FOODS: FoodItem[] = [
   { id: 'salt-quarter', name: 'Table salt', serving: '1/4 teaspoon (about 1.5 g)', carbsG: 0, sodiumMg: 590, caffeineMg: 0, type: 'electrolyte', taste: 'mild', source: 'Table salt is 39.3% sodium by weight', check: false },
   { id: 'pickle-juice', name: 'Pickle juice (dill brine, not sweet)', serving: '2 tablespoons (1 fl oz, 30 ml)', carbsG: 0.3, sodiumMg: 260, caffeineMg: 0, type: 'electrolyte', taste: 'savory', source: 'Mt. Olive dill pickle juice label: about 260 mg sodium per fl oz. Other brands range from about 45 to 190 mg per fl oz, so check your jar label', check: true },
   { id: 'salt-pinch', name: 'A pinch of salt', serving: '1 pinch (1/16 teaspoon, about 0.4 g)', carbsG: 0, sodiumMg: 147, caffeineMg: 0, type: 'electrolyte', taste: 'mild', source: 'Table salt is 39.3% sodium by weight; a pinch taken as 1/16 teaspoon', check: false },
+];
+
+const NEPAL_NOTE = 'General info: typical values for this kind of food, because the pack label was not available. Replace with your pack\'s numbers.';
+
+/** Foods Nepali runners named. Shown for Nepal only. Where a pack label could not be found, the row holds
+ * typical values for the kind of food and is marked "general info"; update it when a label turns up. */
+export const NEPAL_FOODS: FoodItem[] = [
+  { id: 'chiura', name: 'Chiura (beaten rice), dry', serving: '1 handful (about 30 g)', carbsG: 23, sodiumMg: 10, caffeineMg: 0, type: 'food', taste: 'mild', source: 'About 77 g carbs per 100 g dry flattened rice (Indian Food Composition Tables, as cited); sodium varies by source, low for plain', check: true },
+  { id: 'rice-daal', name: 'Rice and daal', serving: '1 small plate (150 g cooked rice, half a cup of daal)', carbsG: 50, sodiumMg: 350, caffeineMg: 0, type: 'food', taste: 'savory', source: 'Estimate from cooked rice (about 28 g carbs per 100 g) and lentils (about 20 g per 100 g, thinner as daal); homemade varies a lot', check: true },
+  { id: 'dal-moth', name: 'Dal moth', serving: '30 g', carbsG: 14, sodiumMg: 255, caffeineMg: 0, type: 'food', taste: 'savory', source: 'About 48 g carbs and 850 mg sodium per 100 g (third-party nutrition database); fried, so about 22 g fat per 100 g', check: true },
+  { id: 'wai-wai', name: 'Wai Wai noodles, eaten dry', serving: '1 pack (75 g)', carbsG: 44, sodiumMg: 900, caffeineMg: 0, type: 'food', taste: 'savory', source: 'About 59 g carbs per 100 g (retailer listing) and about 900 mg sodium per 75 g pack (database); no Nepal label found, varies by flavour', check: true },
+  { id: 'biscuit-general', name: 'Biscuits (general info)', serving: '2 medium biscuits (about 35 g)', carbsG: 19, sodiumMg: 0, caffeineMg: 0, type: 'food', taste: 'mild', source: `${NEPAL_NOTE} About 8 to 11 g carbs per medium biscuit (15 to 20 g), roughly 440 kcal per 100 g. Covers Nebico, Pashupati, Kwality, Dhankute coconut and Arksh Dami biscuits.`, check: true, general: true, sodiumKnown: false },
+  { id: 'bar-general', name: 'Energy or snack bar (general info)', serving: '1 bar (about 35 to 40 g)', carbsG: 22, sodiumMg: 0, caffeineMg: 0, type: 'food', taste: 'sweet', source: `${NEPAL_NOTE} Comparable nut, seed and fruit bars list about 20 to 28 g carbs per 35 to 40 g bar. Covers SnackOn, Khajurico, Yoga Bar and similar.`, check: true, general: true, sodiumKnown: false },
 ];
 
 /** One glass of an everyday drink, in millilitres. */
