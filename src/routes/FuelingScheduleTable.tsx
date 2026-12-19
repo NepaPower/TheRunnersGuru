@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ML_PER_US_FL_OZ, type FuelingPlan, type UnitSystem } from '../lib/fueling';
 import type { FoodItem } from '../lib/fuelingFoods';
 import { buildSchedule, clock, eatablePool } from '../lib/fuelingSchedule';
@@ -20,6 +20,8 @@ export function FuelingScheduleTable({
   pickedFoods,
   allFoods,
   drinkCarbsPerHour,
+  drinkLine,
+  nepal,
 }: {
   plan: FuelingPlan;
   system: UnitSystem;
@@ -27,6 +29,8 @@ export function FuelingScheduleTable({
   pickedFoods: FoodItem[];
   allFoods: FoodItem[];
   drinkCarbsPerHour: number;
+  drinkLine: ReactNode;
+  nepal: boolean;
 }) {
   const [interval, setInterval] = useState<(typeof INTERVALS)[number]>(20);
   const metric = system === 'metric';
@@ -50,13 +54,13 @@ export function FuelingScheduleTable({
   const avgPerHour = slots.length > 0 ? totalCarbs / ((slots.length * interval) / 60) : 0;
 
   return (
-    <div className="rg-fl-sched">
-      <div className="rg-fl-label" style={{ marginTop: 18 }}>Your run-day schedule</div>
-      <p className="rg-fl-note" style={{ margin: '4px 0 10px' }}>
+    <div className="rg-card rg-fl-sched">
+      <h3 className="rg-fl-sched-title">Your run-day schedule</h3>
+      <p className="rg-fl-note" style={{ margin: '4px 0 12px' }}>
         {usingPicked
-          ? 'Built from the foods you picked above.'
-          : 'Built from a mix of the foods in the list. Pick your own above to use those instead.'}{' '}
-        It rotates foods and flavours, so you never face the same sweet thing twice in a row.
+          ? 'Built from the foods you picked.'
+          : `Built from a default mix of ${nepal ? 'Nepal' : 'US'} foods. Choose your own under Make it yours.`}{' '}
+        Foods and flavours rotate, so it is never the same sweet thing twice in a row.
       </p>
 
       <div className="rg-fl-pc" style={{ marginBottom: 10 }}>
@@ -111,6 +115,7 @@ export function FuelingScheduleTable({
               </tbody>
             </table>
           </div>
+          <p className="rg-fl-drinkline">{drinkLine}</p>
           <p className="rg-fl-note" style={{ marginTop: 8 }}>
             About {Math.round(avgPerHour)} g of carbs an hour here (food plus the drink), against a start of {Math.round(plan.carbsStartGHr)} g/hr.
             {drinkCarbsPerHour > 0 && ' The sip is your homemade drink.'} Dots show taste: <span className="rg-fl-taste rg-fl-taste-sweet" /> sweet,{' '}

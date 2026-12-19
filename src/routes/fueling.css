@@ -11,7 +11,7 @@
 .rg-fl-right { min-width: 0; }
 @media (min-width: 980px) {
   .rg-fl-layout { grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: var(--space-6); }
-  .rg-fl-left { position: sticky; top: 96px; }
+  .rg-fl-left { position: sticky; top: 96px; max-height: calc(100vh - 110px); overflow-y: auto; padding-bottom: 4px; }
 }
 
 .rg-fl-form {
@@ -221,3 +221,39 @@
 .rg-fl-page .input::placeholder { color: color-mix(in srgb, var(--color-text) 58%, transparent); opacity: 1; }
 .rg-fl-page .rg-ph-subtitle, .rg-fl-page .rg-ph-body { color: var(--color-text); }
 .rg-fl-page .rg-fl-note, .rg-fl-page .rg-fl-item-meta, .rg-fl-page .rg-fl-empty li, .rg-fl-page .rg-fl-empty p { font-weight: 500; }
+
+/* ── Plan first: where you run, the schedule card, and the closed "Make it yours" sections ── */
+.rg-fl-where { margin-bottom: var(--space-4); padding: var(--space-5, 20px); }
+.rg-fl-card-title { font-family: var(--font-heading); font-size: 19px; font-weight: 600; margin-bottom: 12px; }
+.rg-fl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rg-fl-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--color-divider-strong); border-radius: 12px; background: var(--color-bg); cursor: pointer; }
+.rg-fl-tile input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.rg-fl-tile-name { font-weight: 700; font-size: 16px; }
+.rg-fl-tile-sub { font-size: 12.5px; line-height: 1.35; color: color-mix(in srgb, var(--color-text) 80%, transparent); }
+.rg-fl-tile.is-on { background: var(--color-accent-100); border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.rg-fl-tile.is-on .rg-fl-tile-name { color: var(--color-accent-800); }
+.rg-fl-tile:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.rg-fl-fuelpick { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+
+.rg-fl-sched { padding: var(--space-5, 20px); }
+.rg-fl-sched-title, .rg-fl-more-title { font-family: var(--font-heading); font-size: 22px; font-weight: 600; margin: 0; }
+.rg-fl-drinkline { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--color-accent) 9%, transparent); font-size: 14px; line-height: 1.5; }
+.rg-fl-more { padding: var(--space-5, 20px); }
+
+.rg-fl-acc, .rg-fl-totals { border: 1px solid var(--color-divider-strong); border-radius: 12px; margin-top: 12px; background: var(--color-bg); }
+.rg-card.rg-fl-totals { padding: 0; }
+.rg-fl-acc > summary, .rg-fl-totals > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; padding: 14px 44px 14px 16px; cursor: pointer; position: relative; }
+.rg-fl-acc > summary::-webkit-details-marker, .rg-fl-totals > summary::-webkit-details-marker { display: none; }
+.rg-fl-acc > summary::after, .rg-fl-totals > summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--color-text); border-bottom: 2px solid var(--color-text); transform: translateY(-70%) rotate(45deg); transition: transform .15s; }
+.rg-fl-acc[open] > summary::after, .rg-fl-totals[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.rg-fl-acc-title { font-weight: 700; font-size: 16px; }
+.rg-fl-acc-sum { font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 80%, transparent); }
+.rg-fl-acc-body { padding: 0 16px 16px; }
+.rg-fl-acc-body .rg-fl-sum { margin-top: 0; padding-top: 0; border-top: none; margin-bottom: var(--space-4); }
+.rg-fl-acc-body .rg-fl-drink-row { margin-top: 0; }
+.rg-fl-totals table { margin: 0 16px; width: calc(100% - 32px); }
+.rg-fl-totals > .rg-fl-note { margin: 10px 16px 16px; }
+
+@media (max-width: 560px) {
+  .rg-fl-tiles { grid-template-columns: minmax(0, 1fr); }
+}

@@ -15,10 +15,12 @@ import {
   type FuelRange,
   type UnitSystem,
 } from '../lib/fueling';
+import type { FuelLocation } from '../lib/fuelingFoods';
 import { FuelingPlanner } from './FuelingPlanner';
 import './fueling.css';
 
 const UNITS_KEY = 'rg-fueling-units';
+const LOCATION_KEY = 'rg-fueling-location';
 const KM_PER_MILE = 1.609344;
 const MAX_DISTANCE_MI = 1000;
 
@@ -30,6 +32,19 @@ function savedSystem(): UnitSystem {
     return 'us';
   }
 }
+
+function savedLocation(): FuelLocation {
+  try {
+    return localStorage.getItem(LOCATION_KEY) === 'nepal' ? 'nepal' : 'us';
+  } catch {
+    return 'us';
+  }
+}
+
+const PLACES: { id: FuelLocation; name: string; sub: string }[] = [
+  { id: 'us', name: 'United States', sub: 'Gels, chews, real food and everyday drinks' },
+  { id: 'nepal', name: 'Nepal', sub: 'Local foods: chiura, rice and daal, dal moth' },
+];
 
 const CONDITIONS: { id: FuelConditions; name: string; us: string; metric: string }[] = [
   { id: 'cool', name: 'Cool', us: 'below 60°F', metric: 'below 16°C' },
@@ -75,6 +90,8 @@ export function Fueling() {
   const [distance, setDistance] = useState(''); // optional, as typed, in miles or km
   const [distanceMi, setDistanceMi] = useState<number | null>(null); // as calculated, always miles
   const [conditions, setConditions] = useState<FuelConditions>('moderate');
+  const [location, setLocation] = useState<FuelLocation>(savedLocation);
+  const [storeRoute, setStoreRoute] = useState(false); // US only: store-bought products instead of homemade
   const [plan, setPlan] = useState<FuelingPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,6 +116,15 @@ export function Fueling() {
     setError(null);
     try {
       localStorage.setItem(UNITS_KEY, next);
+    } catch {
+      // private windows and blocked storage just forget the choice
+    }
+  }
+
+  function changeLocation(next: FuelLocation) {
+    setLocation(next);
+    try {
+      localStorage.setItem(LOCATION_KEY, next);
     } catch {
       // private windows and blocked storage just forget the choice
     }
@@ -156,6 +182,38 @@ export function Fueling() {
             Metric · kg, °C, ml
           </label>
         </div>
+      </div>
+
+      <div className="rg-card rg-fl-where">
+        <div className="rg-fl-card-title">Where do you run?</div>
+        <div className="rg-fl-tiles" role="radiogroup" aria-label="Where you run">
+          {PLACES.map((p) => (
+            <label key={p.id} className={`rg-fl-tile${location === p.id ? ' is-on' : ''}`}>
+              <input type="radio" name="fuel-location" checked={location === p.id} onChange={() => changeLocation(p.id)} />
+              <span className="rg-fl-tile-name">{p.name}</span>
+              <span className="rg-fl-tile-sub">{p.sub}</span>
+            </label>
+          ))}
+        </div>
+        {location === 'us' ? (
+          <div className="rg-fl-fuelpick">
+            <span className="rg-fl-label">Fuel with</span>
+            <div className="seg" style={{ display: 'inline-flex' }} role="radiogroup" aria-label="How you will fuel">
+              <label className="seg-opt">
+                <input type="radio" name="fuel-route" checked={!storeRoute} onChange={() => setStoreRoute(false)} />
+                Homemade
+              </label>
+              <label className="seg-opt">
+                <input type="radio" name="fuel-route" checked={storeRoute} onChange={() => setStoreRoute(true)} />
+                Store-bought
+              </label>
+            </div>
+          </div>
+        ) : (
+          <p className="rg-fl-note" style={{ margin: '12px 0 0' }}>
+            Homemade and local foods only. Gels and store-bought products are not covered for Nepal.
+          </p>
+        )}
       </div>
 
       <form
@@ -237,8 +295,7 @@ export function Fueling() {
       {plan && (
         <>
           <div className="rg-fl-banner" role="note">
-            <strong>Estimate, not measured.</strong> These come from general ranges for your weight and conditions. Start fluid at the
-            low end, and replace these numbers with your own weigh-ins and sweat data when you have them.
+            <strong>Estimates, not measurements.</strong> Start fluid at the low end, and swap in your own weigh-ins and sweat data when you have them.
           </div>
 
           <div className="rg-fl-cards">
@@ -266,11 +323,14 @@ export function Fueling() {
             </div>
           </div>
 
-          <div className="rg-card rg-fl-totals">
+          <details className="rg-card rg-fl-totals">
+            <summary>
+              <span className="rg-fl-acc-title">Totals for {hoursLabel(plan.hours)}, {plan.conditions}</span>
+              <span className="rg-fl-acc-sum">
+                {rangeText(plan.totals.carbsG)} g carbs · {fluidRange(plan.totals.fluidMl, system)} fluid
+              </span>
+            </summary>
             <table>
-              <caption>
-                Totals for {hoursLabel(plan.hours)}, {plan.conditions}
-              </caption>
               <tbody>
                 <tr>
                   <th scope="row">Carbs</th>
@@ -299,9 +359,9 @@ export function Fueling() {
             <p className="rg-fl-note" style={{ marginTop: 10 }}>
               Each hour is the same in this plan: one set of conditions for the whole time on feet.
             </p>
-          </div>
+          </details>
 
-          <FuelingPlanner plan={plan} system={system} distanceMi={distanceMi} />
+          <FuelingPlanner plan={plan} system={system} distanceMi={distanceMi} location={location} storeRoute={storeRoute} />
         </>
       )}
         </div>
