@@ -119,6 +119,8 @@ export function Fueling() {
         subtitle="No files needed. A starting point from general ranges, worked out on your device. Nothing is saved or sent."
       />
 
+      <div className="rg-fl-layout">
+        <div className="rg-fl-left">
       <div className="rg-fl-system">
         <span className="text-muted" style={{ fontSize: 13.5 }}>
           Units
@@ -187,6 +189,20 @@ export function Fueling() {
           </Button>
         </div>
       </form>
+        </div>
+
+        <div className="rg-fl-right">
+      {!plan && (
+        <div className="rg-card rg-fl-empty">
+          <div className="rg-fl-label">Your plan will appear here</div>
+          <p>Enter your weight and time on feet, choose the conditions, then press Calculate plan.</p>
+          <ul>
+            <li>Carbs, fluid and sodium per hour</li>
+            <li>Totals for the whole run, including about how many gels</li>
+            <li>Where to start within each range</li>
+          </ul>
+        </div>
+      )}
 
       {plan && (
         <>
@@ -256,6 +272,8 @@ export function Fueling() {
           </div>
         </>
       )}
+        </div>
+      </div>
 
       <p className="rg-fl-disclaimer">
         <strong>This is training analysis, not medical advice.</strong> The targets come from starting settings that still need checking
