@@ -3,6 +3,7 @@ import { ML_PER_US_FL_OZ, type FuelingPlan, type UnitSystem } from '../lib/fueli
 import type { FoodItem } from '../lib/fuelingFoods';
 import { buildSchedule, clock, eatablePool } from '../lib/fuelingSchedule';
 import { FuelingCheatSheet } from './FuelingCheatSheet';
+import { FuelingReminders } from './FuelingReminders';
 
 const INTERVALS = [15, 20, 30] as const;
 const SHOW_HOURS = 12;
@@ -38,6 +39,7 @@ export function FuelingScheduleTable({
 }) {
   const [interval, setInterval] = useState<(typeof INTERVALS)[number]>(20);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const metric = system === 'metric';
 
@@ -63,15 +65,35 @@ export function FuelingScheduleTable({
     <div className="rg-card rg-fl-sched">
       <div className="rg-fl-sched-head">
         <h3 className="rg-fl-sched-title">Your run-day schedule</h3>
-        <button ref={openerRef} type="button" className="btn btn-primary rg-fl-sheet-btn" onClick={() => setSheetOpen(true)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M6 9V3h12v6" />
-            <rect x="3" y="9" width="18" height="8" rx="1.5" />
-            <path d="M7 14h10v7H7z" />
-          </svg>
-          Cheat sheet · print
-        </button>
+        <div className="rg-fl-sched-actions">
+          <button type="button" className="btn btn-secondary rg-fl-sheet-btn" aria-expanded={remindersOpen} onClick={() => setRemindersOpen((o) => !o)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18" />
+              <path d="M12 13v3l2 1" />
+            </svg>
+            Add to calendar
+          </button>
+          <button ref={openerRef} type="button" className="btn btn-primary rg-fl-sheet-btn" onClick={() => setSheetOpen(true)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6" />
+              <rect x="3" y="9" width="18" height="8" rx="1.5" />
+              <path d="M7 14h10v7H7z" />
+            </svg>
+            Cheat sheet · print
+          </button>
+        </div>
       </div>
+      {remindersOpen && (
+        <FuelingReminders
+          slots={slots}
+          distance={distance}
+          metric={metric}
+          drinkPerSlot={drinkPerSlot}
+          fluidText={fluid}
+          onClose={() => setRemindersOpen(false)}
+        />
+      )}
       <p className="rg-fl-note" style={{ margin: '4px 0 12px' }}>
         {usingPicked
           ? 'Built from the foods you picked.'
