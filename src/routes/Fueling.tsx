@@ -133,7 +133,7 @@ export function Fueling() {
   }
 
   return (
-    <>
+    <div className="rg-fl-page">
       <PageHeader
         eyebrow="Fueling"
         title="Plan your fueling"
@@ -312,6 +312,6 @@ export function Fueling() {
         against your own data, ideally with a sports dietitian. Try any change on training runs first, and if you have health concerns,
         talk to a professional.
       </p>
-    </>
+    </div>
   );
 }

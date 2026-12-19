@@ -21,7 +21,7 @@
 }
 
 .rg-fl-empty p { margin: 8px 0 12px; font-size: 15px; line-height: 1.5; }
-.rg-fl-empty ul { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.7; color: color-mix(in srgb, var(--color-text) 78%, transparent); }
+.rg-fl-empty ul { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.7; color: color-mix(in srgb, var(--color-text) 90%, transparent); }
 .rg-fl-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -51,7 +51,7 @@
 .rg-fl-condition.is-on { background: var(--color-accent-100); color: var(--color-accent-800); }
 .rg-fl-condition:focus-within { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .rg-fl-condition-name { font-weight: 700; font-size: 15px; }
-.rg-fl-condition-range { font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.rg-fl-condition-range { font-size: 12.5px; color: color-mix(in srgb, var(--color-text) 84%, transparent); }
 .rg-fl-condition.is-on .rg-fl-condition-range { color: var(--color-accent-700); }
 
 .rg-fl-submit {
@@ -90,7 +90,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 62%, transparent);
+  color: color-mix(in srgb, var(--color-text) 82%, transparent);
 }
 .rg-fl-value {
   font-family: var(--font-heading);
@@ -99,7 +99,7 @@
   line-height: 1.1;
   margin: 6px 0 12px;
 }
-.rg-fl-note { font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 68%, transparent); }
+.rg-fl-note { font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 86%, transparent); }
 
 .rg-fl-range { margin-bottom: 8px; }
 .rg-fl-range-bar {
@@ -122,7 +122,7 @@
   justify-content: space-between;
   margin-top: 4px;
   font-size: 12.5px;
-  color: color-mix(in srgb, var(--color-text) 62%, transparent);
+  color: color-mix(in srgb, var(--color-text) 82%, transparent);
 }
 
 .rg-fl-totals { margin-top: var(--space-4); }
@@ -176,7 +176,7 @@
 .rg-fl-item.is-on { background: color-mix(in srgb, var(--color-accent) 7%, transparent); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 8px; }
 .rg-fl-item-main { min-width: 0; }
 .rg-fl-item-name { font-weight: 600; font-size: 15px; }
-.rg-fl-item-meta { font-size: 13px; color: color-mix(in srgb, var(--color-text) 68%, transparent); line-height: 1.4; }
+.rg-fl-item-meta { font-size: 13px; color: color-mix(in srgb, var(--color-text) 86%, transparent); line-height: 1.4; }
 .rg-fl-check { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #7a5410; background: color-mix(in srgb, #d9a441 22%, transparent); }
 .rg-fl-stepper { display: flex; align-items: center; gap: 4px; flex: none; }
 .rg-fl-stepper button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--color-divider-strong); background: var(--color-bg); font-size: 20px; line-height: 1; cursor: pointer; color: var(--color-text); }
@@ -189,8 +189,8 @@
 
 .rg-fl-sum { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-divider-strong); }
 .rg-fl-sum-row { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: 10px; font-size: 15px; }
-.rg-fl-sum-row em { font-style: normal; font-size: 13px; color: color-mix(in srgb, var(--color-text) 62%, transparent); }
-.rg-fl-verdict { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.rg-fl-sum-row em { font-style: normal; font-size: 13px; color: color-mix(in srgb, var(--color-text) 82%, transparent); }
+.rg-fl-verdict { font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--color-text) 88%, transparent); }
 .rg-fl-verdict::first-letter { text-transform: uppercase; }
 .rg-fl-meter { position: relative; height: 10px; margin-top: 6px; border-radius: 999px; background: color-mix(in srgb, var(--color-text) 10%, transparent); }
 .rg-fl-meter-band { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 45%, transparent); }
@@ -203,7 +203,7 @@
   border-top: 1px solid var(--color-divider);
   font-size: 13.5px;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+  color: color-mix(in srgb, var(--color-text) 90%, transparent);
 }
 
 @media (max-width: 520px) {
@@ -213,3 +213,11 @@
   .rg-fl-value { font-size: 26px; }
   .rg-fl-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Darker text on this page. The app's global grey (labels, "optional", placeholders, subtitle) is
+   light for a page people read outdoors, so it is lifted here only. */
+.rg-fl-page .field > label { color: var(--color-text); font-size: 13px; font-weight: 500; }
+.rg-fl-page .text-muted { color: color-mix(in srgb, var(--color-text) 78%, transparent); }
+.rg-fl-page .input::placeholder { color: color-mix(in srgb, var(--color-text) 58%, transparent); opacity: 1; }
+.rg-fl-page .rg-ph-subtitle, .rg-fl-page .rg-ph-body { color: var(--color-text); }
+.rg-fl-page .rg-fl-note, .rg-fl-page .rg-fl-item-meta, .rg-fl-page .rg-fl-empty li, .rg-fl-page .rg-fl-empty p { font-weight: 500; }
