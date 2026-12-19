@@ -257,3 +257,5 @@
 @media (max-width: 560px) {
   .rg-fl-tiles { grid-template-columns: minmax(0, 1fr); }
 }
+.rg-fl-tile-units { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--color-accent-800); }
+.rg-fl-countries { margin: -4px 0 12px; }

@@ -20,7 +20,6 @@ import { FuelingPlanner } from './FuelingPlanner';
 import './fueling.css';
 
 const UNITS_KEY = 'rg-fueling-units';
-const LOCATION_KEY = 'rg-fueling-location';
 const KM_PER_MILE = 1.609344;
 const MAX_DISTANCE_MI = 1000;
 
@@ -33,18 +32,13 @@ function savedSystem(): UnitSystem {
   }
 }
 
-function savedLocation(): FuelLocation {
-  try {
-    return localStorage.getItem(LOCATION_KEY) === 'nepal' ? 'nepal' : 'us';
-  } catch {
-    return 'us';
-  }
-}
-
-const PLACES: { id: FuelLocation; name: string; sub: string }[] = [
-  { id: 'us', name: 'United States', sub: 'Gels, chews, real food and everyday drinks' },
-  { id: 'nepal', name: 'Nepal', sub: 'Local foods: chiura, rice and daal, dal moth' },
+/** Country and units move together: United States is lb, °F, oz; Nepal is kg, °C, ml. */
+const PLACES: { id: FuelLocation; name: string; sub: string; units: string }[] = [
+  { id: 'us', name: 'United States', sub: 'Gels, chews, real food and everyday drinks', units: 'lb, °F, oz' },
+  { id: 'nepal', name: 'Nepal', sub: 'Local foods: chiura, rice and daal, dal moth', units: 'kg, °C, ml' },
 ];
+const placeFor = (system: UnitSystem): FuelLocation => (system === 'metric' ? 'nepal' : 'us');
+const systemFor = (place: FuelLocation): UnitSystem => (place === 'nepal' ? 'metric' : 'us');
 
 const CONDITIONS: { id: FuelConditions; name: string; us: string; metric: string }[] = [
   { id: 'cool', name: 'Cool', us: 'below 60°F', metric: 'below 16°C' },
@@ -90,7 +84,7 @@ export function Fueling() {
   const [distance, setDistance] = useState(''); // optional, as typed, in miles or km
   const [distanceMi, setDistanceMi] = useState<number | null>(null); // as calculated, always miles
   const [conditions, setConditions] = useState<FuelConditions>('moderate');
-  const [location, setLocation] = useState<FuelLocation>(savedLocation);
+  const [location, setLocation] = useState<FuelLocation>(() => placeFor(savedSystem())); // follows the saved units
   const [storeRoute, setStoreRoute] = useState(false); // US only: store-bought products instead of homemade
   const [plan, setPlan] = useState<FuelingPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +93,7 @@ export function Fueling() {
   const ready = weight.trim() !== '' && hours.trim() !== '';
 
   /** Switches the system and converts any typed weight, so the number still means the same person. */
-  function changeSystem(next: UnitSystem) {
+  function applySystem(next: UnitSystem) {
     if (next === system) return;
     const typed = Number(weight);
     if (weight.trim() !== '' && Number.isFinite(typed)) {
@@ -121,13 +115,16 @@ export function Fueling() {
     }
   }
 
+  /** Units drive the country: choosing metric means Nepal, choosing US units means the United States. */
+  function changeSystem(next: UnitSystem) {
+    applySystem(next);
+    setLocation(placeFor(next));
+  }
+
+  /** And the country drives the units, so the two never disagree. */
   function changeLocation(next: FuelLocation) {
     setLocation(next);
-    try {
-      localStorage.setItem(LOCATION_KEY, next);
-    } catch {
-      // private windows and blocked storage just forget the choice
-    }
+    applySystem(systemFor(next));
   }
 
   function calculate() {
@@ -186,12 +183,14 @@ export function Fueling() {
 
       <div className="rg-card rg-fl-where">
         <div className="rg-fl-card-title">Where do you run?</div>
+        <p className="rg-fl-note rg-fl-countries">Currently available for two countries only: the United States and Nepal.</p>
         <div className="rg-fl-tiles" role="radiogroup" aria-label="Where you run">
           {PLACES.map((p) => (
             <label key={p.id} className={`rg-fl-tile${location === p.id ? ' is-on' : ''}`}>
               <input type="radio" name="fuel-location" checked={location === p.id} onChange={() => changeLocation(p.id)} />
               <span className="rg-fl-tile-name">{p.name}</span>
               <span className="rg-fl-tile-sub">{p.sub}</span>
+              <span className="rg-fl-tile-units">Units: {p.units}</span>
             </label>
           ))}
         </div>
