@@ -166,8 +166,7 @@ export function Dashboard() {
 
   // Home cards come in two groups. Training: the plan, logging runs, races, routes and the coming Strength
   // Workout. Fuel and crew: Fueling (also useful in training), Crew Plan, Races I’m Crewing and the coming
-  // Recommended Gears. Accounts with an ultra race see Fuel and crew first, since that is what the app is
-  // built around.
+  // Recommended Gears. Training comes first for everyone.
   const fuelingCard = NAV_CARDS.find((c) => c.key === 'nutrition')!;
   const gearsCard = NAV_CARDS.find((c) => c.key === 'gears')!;
   const otherCards = NAV_CARDS.slice(2).filter((c) => c.key !== 'nutrition' && c.key !== 'gears');
@@ -190,15 +189,10 @@ export function Dashboard() {
     ...(sharedPlansCard ? [sharedPlansCard] : []),
     gearsCard,
   ];
-  const navGroups = isUltra
-    ? [
-        { title: 'Fuel and crew', cards: fuelCrewCards },
-        { title: 'Training', cards: trainingCards },
-      ]
-    : [
-        { title: 'Training', cards: trainingCards },
-        { title: 'Fuel and crew', cards: fuelCrewCards },
-      ];
+  const navGroups = [
+    { title: 'Training', cards: trainingCards },
+    { title: 'Fuel and crew', cards: fuelCrewCards },
+  ];
 
   return (
     <>
