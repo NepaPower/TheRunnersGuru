@@ -164,28 +164,41 @@ export function Dashboard() {
         }
       : null;
 
-  // Fueling comes right after My Races, then Crew Plan, which fills out the top row; Races I’m Crewing starts the second row.
+  // Home cards come in two groups. Training: the plan, logging runs, races, routes and the coming Strength
+  // Workout. Fuel and crew: Fueling (also useful in training), Crew Plan, Races I’m Crewing and the coming
+  // Recommended Gears. Accounts with an ultra race see Fuel and crew first, since that is what the app is
+  // built around.
   const fuelingCard = NAV_CARDS.find((c) => c.key === 'nutrition')!;
-  const otherCards = NAV_CARDS.slice(2).filter((c) => c.key !== 'nutrition');
+  const gearsCard = NAV_CARDS.find((c) => c.key === 'gears')!;
+  const otherCards = NAV_CARDS.slice(2).filter((c) => c.key !== 'nutrition' && c.key !== 'gears');
 
-  const navCards = isUltra
+  const trainingCards = [NAV_CARDS[0], NAV_CARDS[1], myRacesCard, ...otherCards];
+  const fuelCrewCards = [
+    fuelingCard,
+    ...(isUltra
+      ? [
+          {
+            key: 'crewPlan',
+            title: 'Crew Plan',
+            subtitle: 'Aid stations, pacing & crew notes',
+            to: '/crew-plan',
+            enabled: true,
+            icon: <path d="M6 21V4M6 4h11l-3 4 3 4H6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
+          },
+        ]
+      : []),
+    ...(sharedPlansCard ? [sharedPlansCard] : []),
+    gearsCard,
+  ];
+  const navGroups = isUltra
     ? [
-        NAV_CARDS[0], // Your Training Plan
-        NAV_CARDS[1], // Log a Run
-        myRacesCard,
-        fuelingCard,
-        {
-          key: 'crewPlan',
-          title: 'Crew Plan',
-          subtitle: 'Aid stations, pacing & crew notes',
-          to: '/crew-plan',
-          enabled: true,
-          icon: <path d="M6 21V4M6 4h11l-3 4 3 4H6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
-        },
-        ...(sharedPlansCard ? [sharedPlansCard] : []),
-        ...otherCards,
+        { title: 'Fuel and crew', cards: fuelCrewCards },
+        { title: 'Training', cards: trainingCards },
       ]
-    : [NAV_CARDS[0], NAV_CARDS[1], myRacesCard, fuelingCard, ...(sharedPlansCard ? [sharedPlansCard] : []), ...otherCards];
+    : [
+        { title: 'Training', cards: trainingCards },
+        { title: 'Fuel and crew', cards: fuelCrewCards },
+      ];
 
   return (
     <>
@@ -220,28 +233,32 @@ export function Dashboard() {
         />
       )}
 
-      {hasPlan && (
-        <div className="rg-dash-nav-grid">
-          {navCards.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              className={`rg-dash-nav-card${c.enabled ? '' : ' is-disabled'}`}
-              disabled={!c.enabled}
-              onClick={() => c.enabled && navigate(c.to)}
-            >
-              {!c.enabled && <span className="rg-dash-badge">Soon</span>}
-              <div className="rg-dash-nav-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor">
-                  {c.icon}
-                </svg>
-              </div>
-              <div className="rg-dash-nav-title">{c.title}</div>
-              <div className="rg-dash-nav-subtitle">{c.subtitle}</div>
-            </button>
-          ))}
-        </div>
-      )}
+      {hasPlan &&
+        navGroups.map((group) => (
+          <section key={group.title} aria-label={group.title}>
+            <SectionHeader title={group.title} />
+            <div className="rg-dash-nav-grid">
+              {group.cards.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  className={`rg-dash-nav-card${c.enabled ? '' : ' is-disabled'}`}
+                  disabled={!c.enabled}
+                  onClick={() => c.enabled && navigate(c.to)}
+                >
+                  {!c.enabled && <span className="rg-dash-badge">Soon</span>}
+                  <div className="rg-dash-nav-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor">
+                      {c.icon}
+                    </svg>
+                  </div>
+                  <div className="rg-dash-nav-title">{c.title}</div>
+                  <div className="rg-dash-nav-subtitle">{c.subtitle}</div>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
 
       <SectionHeader title="Miles this week" status={hasAnyRuns ? 'Last 7 days' : undefined} />
       <div className="rg-dash-chart-card">
