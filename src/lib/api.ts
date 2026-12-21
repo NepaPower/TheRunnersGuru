@@ -20,6 +20,7 @@ import { durationToSeconds, formatDurationParts } from './format';
 import { toDnfReason } from './raceResult';
 import { buildPhaseSummary, buildTrainingPlan } from './planGenerator';
 import { clearSavedFueling } from './fuelingSaved';
+import { clearCachedAccess } from './access';
 
 // ─── Auth ───────────────────────────────────────────────────────────────
 
@@ -86,6 +87,7 @@ export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
   clearSavedFueling(); // the saved fueling plan is on this device only, so signing out forgets it
+  clearCachedAccess();
 }
 
 export async function getCurrentUserId(): Promise<string | null> {

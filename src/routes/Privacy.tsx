@@ -5,7 +5,7 @@ import { SUPPORT_EMAIL } from '../data/constants';
 import { useApp } from '../state/AppContext';
 import './privacy.css';
 
-const LAST_UPDATED = 'December 19, 2026';
+const LAST_UPDATED = 'December 21, 2026';
 
 /** Public page (no sign-in): what The Runners Guru collects, who sees it,
  * and which outside services it talks to. Keep this in step with the app —
@@ -101,6 +101,11 @@ export function Privacy() {
           <p>
             Your message, the category you pick, the page you were on, your browser type, and your name and email so we
             can reply.
+          </p>
+          <h3>Free preview access</h3>
+          <p>
+            The date your free preview ends. If you ask for more time, the reason you pick, your note, and your name and
+            email so we can answer. You can read these, but only we can change them.
           </p>
 
           <h2>Who can see it</h2>

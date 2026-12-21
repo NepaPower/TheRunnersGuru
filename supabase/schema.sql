@@ -924,3 +924,8 @@ create index chat_messages_thread_idx on public.chat_messages (thread_id, create
 -- Tables runner_past_races and runner_injuries (owner-only RLS, cascade on
 -- account deletion). Hand-run version: supabase/running_background.sql.
 -- (runner_past_races also gained miles_completed and dnf_reason: see supabase/race_result_details.sql.)
+
+-- ─── 7-day preview (Fueling + own Crew Plan editing) ─────────────────────
+-- Tables access_grants (read-only to the user; admins and extensions are set by the owner)
+-- and access_requests (the "request more time" inbox), plus a signup trigger that
+-- gives each new account 7 days. Hand-run: supabase/access_preview.sql.

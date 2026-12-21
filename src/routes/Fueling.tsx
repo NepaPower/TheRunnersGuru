@@ -4,6 +4,8 @@ import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
 import { Field, Input } from '../components/ui/Form';
 import { PageHeader } from '../components/PageHeader';
+import { PreviewEndedPanel } from '../components/PreviewNotice';
+import { useAccess } from '../state/useAccess';
 import {
   estimateFuelingPlan,
   FUELING_LIMITS,
@@ -102,6 +104,7 @@ function computePlan(weight: string, hours: string, distance: string, conditions
  * and nothing is sent. See lib/fueling.ts.
  * One toggle switches the whole page between US (lb, °F, fl oz) and metric (kg, °C, ml). */
 export function Fueling() {
+  const access = useAccess();
   const [saved] = useState(loadSaved); // what was typed last time, kept in this browser only
   const [system, setSystem] = useState<UnitSystem>(savedSystem);
   const [weight, setWeight] = useState(saved.weight); // as typed, in the current system's unit
@@ -189,6 +192,17 @@ export function Fueling() {
     setDistanceMi(null);
     setError(null);
     setConfirmReset(false);
+  }
+
+  // 7-day preview over: the tool closes (a saved plan stays on this device for when time is added).
+  if (access.loading) return null;
+  if (access.status.kind === 'ended') {
+    return (
+      <div className="rg-fl-page">
+        <PageHeader eyebrow="Fueling" title="Plan your fueling" />
+        <PreviewEndedPanel what="Fueling" />
+      </div>
+    );
   }
 
   return (

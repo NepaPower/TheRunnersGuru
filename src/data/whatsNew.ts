@@ -10,6 +10,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: '2026-12-21',
+    title: 'Free preview',
+    items: [
+      'New accounts get a free 7-day preview of Fueling and Crew Plan. Home shows how many days are left.',
+      'When the preview ends, your plans stay here to read. Fueling closes, and your own Crew Plans become read-only. Plans shared with you are never locked.',
+      'Need more time? Tap Request more time, pick a reason, and we will review it.',
+    ],
+  },
+  {
     id: '2026-12-19',
     title: 'Fueling',
     items: [

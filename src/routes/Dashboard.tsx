@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { PageHeader, SectionHeader } from '../components/PageHeader';
 import { TodayCard } from '../components/TodayCard';
+import { PreviewNotice } from '../components/PreviewNotice';
+import { useAccess } from '../state/useAccess';
 import { ConsistencyCalendar } from '../components/ConsistencyCalendar';
 import './support.css';
 import { consistencyWeeks } from '../lib/consistency';
@@ -111,6 +113,7 @@ const NAV_CARDS = [
 export function Dashboard() {
   const { state, dispatch } = useApp();
   const navigate = useNavigate();
+  const { status: previewState } = useAccess();
   const stats = homeStats(state);
   const consistency = consistencyWeeks(state.loggedRuns);
   const week = weeklyMileageSeries(state);
@@ -231,6 +234,7 @@ export function Dashboard() {
         navGroups.map((group) => (
           <section key={group.title} aria-label={group.title}>
             <SectionHeader title={group.title} />
+            {group.title === 'Fuel and crew' && <PreviewNotice status={previewState} />}
             <div className="rg-dash-nav-grid">
               {group.cards.map((c) => (
                 <button
@@ -241,6 +245,9 @@ export function Dashboard() {
                   onClick={() => c.enabled && navigate(c.to)}
                 >
                   {!c.enabled && <span className="rg-dash-badge">Soon</span>}
+                  {c.enabled && previewState.kind === 'ended' && (c.key === 'nutrition' || c.key === 'crewPlan') && (
+                    <span className="rg-dash-badge">{c.key === 'nutrition' ? 'Closed' : 'Read-only'}</span>
+                  )}
                   <div className="rg-dash-nav-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor">
                       {c.icon}

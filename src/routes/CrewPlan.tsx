@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { PageHeader } from '../components/PageHeader';
+import { PreviewNotice } from '../components/PreviewNotice';
+import { useAccess } from '../state/useAccess';
 import { Field, Input, SegOption, TextArea } from '../components/ui/Form';
 import { useApp } from '../state/AppContext';
 import {
@@ -380,12 +382,16 @@ export function CrewPlan() {
   const planFromCache = isShared ? sharedPlanStaleAt != null : state.dataStale;
   const offlineReadOnly = !online || planFromCache;
   const staleCachedAt = isShared ? sharedPlanStaleAt : state.dataCachedAt;
-  const readOnlyMode = lockReadOnly || offlineReadOnly || viewOnlyCrew;
+  // 7-day preview over: the runner's OWN plans turn read-only (still fully visible, nothing lost).
+  // Shared plans are never locked, so crew and Chief Crew can still work a runner's plan on race day.
+  const { status: previewState } = useAccess();
+  const previewLocked = !isShared && previewState.kind === 'ended';
+  const readOnlyMode = lockReadOnly || offlineReadOnly || viewOnlyCrew || previewLocked;
 
   useEffect(() => {
     // View-only crew never take the edit lock — they can't edit, and
     // holding it would block the runner / Chief Crew from editing.
-    if (!plan?.id || !state.userId || viewOnlyCrew) return;
+    if (!plan?.id || !state.userId || viewOnlyCrew || previewLocked) return;
     let cancelled = false;
     let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
     let pollTimer: ReturnType<typeof setInterval> | undefined;
@@ -436,7 +442,7 @@ export function CrewPlan() {
       if (plan?.id && state.userId) releaseCrewPlanLock(plan.id, state.userId).catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan?.id, state.userId, viewOnlyCrew]);
+  }, [plan?.id, state.userId, viewOnlyCrew, previewLocked]);
 
   // No beforeunload release handler here on purpose — a real browser tab
   // close can't reliably complete an authenticated API call in that
@@ -1458,6 +1464,12 @@ export function CrewPlan() {
         </div>
       )}
 
+      {previewLocked && (
+        <div className="rg-print-hide">
+          <PreviewNotice status={previewState} />
+        </div>
+      )}
+
       <PageHeader
         eyebrow="Crew Plan"
         title={`Crew Plan for ${plan.raceName}`}
@@ -2186,7 +2198,9 @@ export function CrewPlan() {
               <span className="rg-cp-muted" style={{ fontSize: 13 }}>
                 {viewOnlyCrew
                   ? 'View-only — only the runner and the Chief Crew can edit this plan.'
-                  : `Viewing in read-only mode while ${lockState?.name || 'someone else'} is editing.`}
+                  : previewLocked
+                    ? 'Read-only — your free preview has ended. Request more time to edit again.'
+                    : `Viewing in read-only mode while ${lockState?.name || 'someone else'} is editing.`}
               </span>
             ) : (
               <>
